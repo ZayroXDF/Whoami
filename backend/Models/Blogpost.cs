@@ -1,5 +1,6 @@
 namespace Whoami.Api.Models;
 
+// Structuur van een blogpost
 public class Blogpost
 {
     public int Id { get; set; }

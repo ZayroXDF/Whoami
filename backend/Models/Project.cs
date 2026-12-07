@@ -1,5 +1,6 @@
 namespace Whoami.Api.Models;
 
+// Structuur van een project
 public class Project
 {
     public int Id { get; set; }
