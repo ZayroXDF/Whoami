@@ -10,6 +10,18 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+// CORS registreren voor de React-frontend
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ReactFrontend", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials();
+    });
+});
+
 // Database registreren via Dependency Injection
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
@@ -80,6 +92,8 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
+// CORS inschakelen voor de React-frontend
+app.UseCors("ReactFrontend");
 
 // Authenticatie en autorisatie inschakelen
 app.UseAuthentication();
