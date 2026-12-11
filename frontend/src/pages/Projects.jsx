@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { originalProjectTags } from '../utils/originalProjectTags.js'
 import ProjectCard from '../components/ProjectCard.jsx'
 import { getProjects } from '../api/projectsApi.js'
 
@@ -51,7 +52,7 @@ function Projects() {
        Selecteert projecten op basis van het actieve filter. */
     const gefilterdeProjecten = filter === "Alles"
         ? projecten
-        : projecten.filter((project) => project.categorie === filter);
+        : projecten.filter((project) => (originalProjectTags[project.titel] || [project.categorie]).includes(filter));
 
     return (
         <>
@@ -110,7 +111,7 @@ function Projects() {
                             nummer={String(project.id).padStart(2, '0')}
                             titel={project.titel}
                             beschrijving={project.beschrijving}
-                            tags={[project.categorie]}
+                            tags={originalProjectTags[project.titel] || [project.categorie]}
                         />
                     ))}
 

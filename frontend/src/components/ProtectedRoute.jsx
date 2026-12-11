@@ -1,8 +1,9 @@
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 
 function ProtectedRoute({ children, editorOnly = false }) {
 
+    const location = useLocation();
     const {
         loading,
         error,
@@ -22,7 +23,7 @@ function ProtectedRoute({ children, editorOnly = false }) {
 
     /* NIET INGELOGD */
     if (!isAuthenticated) {
-        return <Navigate to="/login" replace />;
+        return <Navigate to="/login" replace state={{ from: location.pathname, message: location.state?.message }} />;
     }
 
     /* ONVOLDOENDE RECHTEN */

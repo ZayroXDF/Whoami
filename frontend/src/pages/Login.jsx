@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { safeReturnPath } from '../utils/contentValidation.js'
 import { useAuth } from '../context/AuthContext.jsx'
 
 function Login() {
 
     const { signIn, loading } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
 
     /* FORMULIERSTATE */
     const [email, setEmail] = useState("");
@@ -26,7 +28,7 @@ function Login() {
             await signIn(email.trim(), password);
 
             // Na succesvol inloggen naar de homepage.
-            navigate("/", { replace: true });
+            navigate(safeReturnPath(location.state?.from), { replace: true });
 
         } catch (error) {
 
@@ -45,7 +47,9 @@ function Login() {
 
             <p>Log in met je bestaande account.</p>
 
-            <form onSubmit={handleSubmit}>
+            {location.state?.message && <p role="status">{location.state.message}</p>}
+
+            <form className="auth-form" onSubmit={handleSubmit}>
 
                 <label htmlFor="login-email">
                     E-mailadres

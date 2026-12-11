@@ -12,6 +12,10 @@ import BlogDetail from './pages/BlogDetail.jsx'
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
+import Beheer, { BeheerLayout } from './pages/beheer/Beheer.jsx'
+import ContentList from './pages/beheer/ContentList.jsx'
+import ContentEdit from './pages/beheer/ContentEdit.jsx'
+import NotFound from './pages/NotFound.jsx'
 
 function App() {
 
@@ -51,23 +55,17 @@ function App() {
 
           <Route path="/register" element={<Register />} />
 
-          {/* BEVEILIGDE BEHEERPAGINA */}
-          <Route
-              path="/beheer"
-              element={
-                  <ProtectedRoute editorOnly={true}>
-                      <section className="page-intro">
-
-                          <h1>Beheer</h1>
-
-                          <p>
-                              Hier kun je projecten en blogberichten beheren.
-                          </p>
-
-                      </section>
-                  </ProtectedRoute>
-              }
-          />
+          {/* Alle beheerroutes vallen onder dezelfde rollencontrole. */}
+          <Route element={<ProtectedRoute editorOnly={true}><BeheerLayout /></ProtectedRoute>}>
+              <Route path="/beheer" element={<Beheer />} />
+              <Route path="/beheer/projects" element={<ContentList key="projects" type="projects" />} />
+              <Route path="/beheer/projects/nieuw" element={<ContentEdit type="projects" />} />
+              <Route path="/beheer/projects/:id/bewerken" element={<ContentEdit type="projects" />} />
+              <Route path="/beheer/blog" element={<ContentList key="blog" type="blog" />} />
+              <Route path="/beheer/blog/nieuw" element={<ContentEdit type="blog" />} />
+              <Route path="/beheer/blog/:id/bewerken" element={<ContentEdit type="blog" />} />
+          </Route>
+          <Route path="*" element={<NotFound />} />
 
       </Routes>
 

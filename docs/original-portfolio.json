@@ -1,0 +1,64 @@
+{
+  "projectDateNote": "2026-10-12 is bronversiedatum, geen bewezen opleverdatum",
+  "projects": [
+    {
+      "nummer": "01",
+      "titel": "FoodLink",
+      "beschrijving": "Een JavaFX-applicatie gekoppeld aan een slimme locker met Arduino, RFID en een MySQL-database.",
+      "tags": [
+        "Java",
+        "JavaFX",
+        "MySQL",
+        "Arduino"
+      ]
+    },
+    {
+      "nummer": "02",
+      "titel": "Hotel Simulator",
+      "beschrijving": "Een hotelsimulatie gebouwd in Java Swing volgens het MVC-principe, inclusief gasten, personeel, routes en events.",
+      "tags": [
+        "Java",
+        "Swing",
+        "MVC",
+        "JUnit"
+      ]
+    },
+    {
+      "nummer": "03",
+      "titel": "Smart Environment",
+      "beschrijving": "Een project waarin sensordata en externe databronnen overzichtelijk worden weergegeven in een dashboard.",
+      "tags": [
+        "Web",
+        "API",
+        "Sensor Data"
+      ]
+    },
+    {
+      "nummer": "04",
+      "titel": "Portfolio Website",
+      "beschrijving": "Deze persoonlijke portfoliosite, ontwikkeld met semantische HTML5 en responsive CSS3.",
+      "tags": [
+        "HTML5",
+        "CSS3",
+        "Responsive"
+      ]
+    }
+  ],
+  "blogposts": [
+    {
+      "titel": "Wat ik heb geleerd over semantische HTML",
+      "inhoud": "Tijdens het bouwen van mijn portfolio heb ik geleerd waarom semantische HTML belangrijk is. Elementen zoals header, nav, main, section, article en footer geven duidelijke betekenis aan de structuur van een pagina.\n\nHier staat aanvullende informatie over dit blogbericht.",
+      "publicatiedatum": "2026-09-11"
+    },
+    {
+      "titel": "Mijn eerste stappen met responsive design",
+      "inhoud": "Een website moet bruikbaar blijven op verschillende schermformaten. Daarom gebruik ik media queries om mijn portfolio aan te passen voor desktop, tablet en mobiel.\n\nHier staat aanvullende informatie over dit blogbericht.",
+      "publicatiedatum": "2026-09-11"
+    },
+    {
+      "titel": "Waarom ik Git gebruik",
+      "inhoud": "Met Git kan ik wijzigingen in mijn project bijhouden. Hierdoor kan ik mijn ontwikkelproces stap voor stap vastleggen en eerdere versies terugvinden.\n\nHier staat aanvullende informatie over dit blogbericht.",
+      "publicatiedatum": "2026-09-11"
+    }
+  ]
+}

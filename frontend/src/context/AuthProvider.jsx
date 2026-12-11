@@ -71,6 +71,12 @@ function AuthProvider({ children }) {
         setError("");
     }
 
+    // Een 401 maakt ook de lokale sessiestatus ongeldig.
+    function expireSession() {
+        setUser(null);
+        setError("");
+    }
+
     /* AUTHENTICATIE CONTROLEREN */
     const isAuthenticated = user !== null;
 
@@ -89,7 +95,8 @@ function AuthProvider({ children }) {
                 isAuthenticated,
                 isEditorOrAdmin,
                 signIn,
-                signOut
+                signOut,
+                expireSession
             }}
         >
             {children}

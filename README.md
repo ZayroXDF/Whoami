@@ -4,6 +4,136 @@ Dit project is de backend van mijn Whoami-portfolio, ontwikkeld voor WPFW Opdrac
 
 De backend is gebouwd met ASP.NET Core Minimal API en ondersteunt CRUD-bewerkingen voor projecten en blogposts. Daarnaast heb ik authenticatie en autorisatie toegevoegd met ASP.NET Core Identity. Met rollen wordt bepaald welke gebruikers gegevens mogen toevoegen, wijzigen of verwijderen.
 
+## Actuele opleverstatus opdracht 5 (11 december 2026)
+
+De oudere hoofdstukken hieronder beschrijven de backendontwikkeling. Deze actuele
+sectie en de hoofdstukken over opdracht 5 beschrijven de huidige React-applicatie.
+
+### Installeren en starten
+
+Benodigd: .NET 10 SDK, SQL Server Express, Node.js/npm passend bij de engines in
+frontend/package-lock.json. Gebruik PowerShell en npm.cmd. Installeer voor deployment
+ASP.NET Core/.NET-runtime 10.0.16 of hoger binnen .NET 10; lokaal staat nog 10.0.13.
+
+```powershell
+dotnet restore backend/Whoami.slnx
+npm.cmd --prefix frontend ci
+dotnet run --project backend/Whoami.Api.csproj --launch-profile http
+# In een tweede terminal:
+npm.cmd --prefix frontend run dev -- --port 5173 --strictPort
+```
+
+Frontend: http://localhost:5173. API: http://localhost:5111/api. Swagger in Development:
+http://localhost:5111/swagger. Gebruik consequent localhost aan beide kanten.
+Database-installatie en migraties staan in hoofdstuk 3/4; controleer altijd de gekozen database.
+
+### React-structuur, props en state
+
+De frontend gebruikt React, Vite en React Router zonder extra UI-framework.
+App plaatst Sidebar, Navbar en Footer rond de pagina's. Weather en ContactForm staan
+alleen op de homepage. SkillCard, ProjectCard en BlogCard krijgen inhoud via props.
+Projects bewaart lijst, filter, loading en error in state; BlogCard bewaart open/dicht.
+AuthProvider deelt user, loading, error en login/logout via context.
+ProtectedRoute beveiligt alle beheerpagina's. ProjectForm en BlogpostForm configureren
+ContentForm via initialValues, onSave, onUnauthorized en cancelTo. Lokale state bewaart
+invoer en veldfouten; een ref voorkomt dubbele verzending. ContentList en ContentEdit
+delen de CRUD-flow via contentTypes. De bestaande API-modules blijven de gegevensbron.
+
+`frontend/src/pages/beheer` bevat beheerpagina's; `components/forms` de formulieren;
+`utils` validatie en originele tags; `api` HTTP-functies; `context` de gebruikerssessie.
+Backendstructuur, beveiliging, validatie en alle routes staan in de volgende hoofdstukken.
+Openbaar zijn `/`, `/projects`, `/projects/:id`, `/blog`, `/blog/:id`, `/login`, `/register`.
+De wildcard toont NotFound. Een 404 op openbare detailpagina's geeft nog een algemene laadfout.
+
+### Gerichte dependencycontrole
+
+[GHSA-47j5-f64q-w7xc](https://github.com/advisories/GHSA-47j5-f64q-w7xc)
+is Moderate (CVSS 6.5): resource-uitputting bij Identity-passkeys.
+[GHSA-fq9x-gv3c-8fxr](https://github.com/advisories/GHSA-fq9x-gv3c-8fxr)
+is High (CVSS 7.5): CPU-uitputting door Unicode-normalisatie.
+Binnen .NET 10 zijn 10.0.0 t/m 10.0.15 getroffen; 10.0.16 verhelpt beide.
+Whoami biedt geen passkey-endpoints; Identity-normalisatie wordt wel gebruikt.
+Identity.EntityFrameworkCore en de vereiste EF Design/SqlServer-pakketten zijn naar
+10.0.16 bijgewerkt. Geen major-upgrade of frontenddependencywijziging.
+NuGet-audit meldt nu geen kwetsbare packages, maar de shared runtime 10.0.13 moet
+afzonderlijk worden bijgewerkt en de applicatie daarna herstart. Een groene package-audit
+bewijst niet dat de machine-runtime veilig is.
+
+### Formulierbehoud bij sessieverloop: onderzocht ontwerp
+
+Momenteel gaat conceptinvoer verloren bij de 401-loginredirect. Een passende verbetering
+is herauthenticatie in een dialoog terwijl het formulier gemount blijft: conceptwaarden
+blijven uitsluitend in React-geheugen. Controleer na login dezelfde gebruikers-ID;
+wis het concept bij een andere gebruiker, expliciet uitloggen of annuleren.
+Sla nooit automatisch opnieuw op. Geen conceptteksten, wachtwoorden of tokens in URL,
+navigation state, localStorage of sessionStorage: vrije tekst kan persoonsgegevens bevatten.
+Dit ontwerp is onderzocht maar nog niet gebouwd; refresh verliest bewust het concept.
+
+### Oorspronkelijke inhoud en veilige import
+
+`docs/original-portfolio.json` bevat de broninhoud uit js/project.js en blog.html:
+FoodLink, Hotel Simulator, Smart Environment, Portfolio Website en de drie blogs,
+inclusief de oorspronkelijke aanvullende placeholdertekst. De homepage-intro, Over mij
+en vaardigheidsteksten zijn inhoudelijk behouden. Donkere styling, groene accenten,
+sidebar en kaartstructuur blijven behouden. Contactlinks zijn nog placeholders.
+
+De backend heeft één Categorie, geen tags-array. React hergebruikt de oorspronkelijke
+tags voor deze vier titels als presentatiemetadata, inclusief het oude Java/Web-filter.
+Andere projecten gebruiken hun categorie. Hernoemen verbreekt de oorspronkelijke tagkoppeling.
+Projectdatum 2026-10-12 is een expliciete bronversiedatum, geen bewezen opleverdatum.
+De blogs behouden 11 september 2026. Projectnummers volgen momenteel database-ID's.
+
+Open docs/import-original-portfolio.sql in SSMS en kies eerst WhoamiTestDb.
+Standaard @Apply=0 voert een preview uit binnen een transactie en doet ROLLBACK.
+Het script gebruikt serializable plus UPDLOCK/HOLDLOCK en genormaliseerde titels.
+Bestaande titels worden overgeslagen: nooit overschrijven of verwijderen. Bestaande
+dubbele titels blijven staan. Na hernoemen kan de oorspronkelijke titel opnieuw ontstaan;
+dit is bronimport, geen synchronisatie. Rollback kan gaten in identity-ID's veroorzaken.
+Preview en tweemaal uitvoeren in dezelfde teruggedraaide testtransactie zijn gecontroleerd.
+Na expliciet gebruikersakkoord is de import op 11 december 2026 op WhoamiDb uitgevoerd:
+vier projecten (IDs 7-10) en drie blogs (IDs 5-7) toegevoegd. De drie bestaande projecten
+en twee bestaande blogs zijn binnen de transactie op ongewijzigde inhoud gecontroleerd.
+Een tweede uitvoering voegde nul records toe. Het opgeslagen script blijft standaard
+in previewmodus (@Apply=0); toekomstige mutaties vereisen opnieuw bewuste toepassing.
+
+### Actuele controles en handmatige acceptatie
+
+88 backendtests en 47 frontendtests slagen. Backend Release-build, frontendlint,
+frontendbuild en git diff --check slagen. Release-build: nul waarschuwingen/fouten.
+NuGet-audit inclusief transitieve dependencies en npm-productieaudit melden geen
+bekende kwetsbare packages. Frontendtests zijn helpers/API-mocks, geen DOM-acceptatie.
+Browseracceptatie wordt door de student uitgevoerd: zie [checklist](docs/browseracceptatie.md).
+Eerder waargenomen: anonieme redirect, Gast-weigering en login met cookies/CORS.
+
+```powershell
+dotnet test backend/Whoami.slnx --verbosity quiet
+dotnet build backend/Whoami.slnx --configuration Release
+dotnet list backend/Whoami.slnx package --vulnerable --include-transitive
+npm.cmd --prefix frontend test
+npm.cmd --prefix frontend run lint
+npm.cmd --prefix frontend run build
+npm.cmd --prefix frontend audit --omit=dev
+git diff --check
+```
+
+### Git-historie en resterende beperkingen
+
+25 commits. Vijfde React-commit d2fb041 bestaat, gedateerd 2026-12-11 19:35:19 +0100.
+Alle vijf React-commits zijn op 11 december gemaakt. In de laatste drie weken
+(21 november t/m 11 december) staan negen commits op vier dagen: 24/26 november en
+8/11 december. ISO-week 48 en 50 hebben commits, week 49 niet. De volledige historie
+begint op 3 september, maar bewijst geen drie weken gespreid werk aan opdracht 5.
+Commitdatums zijn niet aangepast. Bespreek dit eerlijk met de docent.
+
+Voorstel volgende commit: `Complete portfolio management, restore original content and document acceptance`.
+De wijzigingen zijn voorbereid als werkboomdiff; nog niet gecommit of gepusht.
+Resterend voor acceptatie: runtime-update en de browsercheck door de student.
+Formulierherstel bij sessieverloop blijft een gedocumenteerde beperking; er wordt in
+de afsluitende ronde geen nieuwe functionaliteit toegevoegd. De goedgekeurde import is uitgevoerd.
+Contactformulier valideert lokaal maar verstuurt geen email. Openbare details tonen
+nog generieke 404-fouten. Er is geen paginering, rollenbeheer of conflictcontrole bij
+gelijktijdige edits. Opdracht 6 is niet gestart.
+
 ## 1. Gebruikte technieken
 
 - C# en .NET 10
@@ -385,3 +515,36 @@ git status --short
 De 24 frontend-API-tests gebruiken de ingebouwde Node-testrunner en gemockte fetch.
 Ze controleren verzoeken en responseafhandeling; browsergedrag van cookies/CORS
 moet bij de latere beheeromgeving nog handmatig worden gecontroleerd.
+
+
+## 10. Opdracht 5 - beheeromgeving (ronde 3)
+
+De routes `/beheer`, `/beheer/projects`, `/beheer/projects/nieuw`,
+`/beheer/projects/:id/bewerken`, `/beheer/blog`, `/beheer/blog/nieuw` en
+`/beheer/blog/:id/bewerken` delen een ProtectedRoute voor Editor en Admin.
+ProjectForm en BlogpostForm hergebruiken ContentForm voor validatie, veldfouten,
+voorinvullen en dubbele-verzendingsbeveiliging. Verwijderen vraagt een bevestiging
+met de titel. Bij een 401 wordt de lokale sessie gewist en volgt een loginredirect;
+een schrijfactie wordt nooit automatisch herhaald. Niet-opgeslagen invoer gaat
+bij deze redirect verloren. Een ongewijzigde datum behoudt de oorspronkelijke tijd.
+De bestaande API-modules en portfolio-layout zijn hergebruikt, zonder nieuw framework.
+
+Controle op 11 december 2026:
+- 88 backendtestgevallen geslaagd; Release-build zonder waarschuwingen of fouten.
+- 47 frontendtests geslaagd (24 bestaande API-tests en 23 validatie/helpertests).
+- Frontendlint, frontendbuild en git diff --check geslaagd.
+- Browser: anonieme beheerroute gaat naar login; Gast kan inloggen maar krijgt
+  geen beheertoegang. Login over localhost:5173 naar localhost:5111 werkt met cookies/CORS.
+- Browsercontrole van Editor/Admin-CRUD, sessieverloop en alle schermbreedtes is
+  nog niet afgerond: de browserconnector was niet beschikbaar en het native
+  incognitotestvenster verdween tijdens de controle.
+- Tijdelijke browseraccounts zijn uitsluitend in WhoamiTestDb aangemaakt en opgeruimd.
+- Een tijdelijke provisioning-tool meldde NuGet-advisories voor de bestaande
+  Identity 10.0.14-afhankelijkheden (GHSA-47j5-f64q-w7xc en GHSA-fq9x-gv3c-8fxr).
+  Deze meldingen vereisen een aparte dependencycontrole; er zijn geen packages gewijzigd.
+
+De nieuwe tests controleren helpers en API-aanroepen, niet de volledige DOM-interactie.
+Handmatig nog te controleren: Editor en Admin maken voor beide inhoudstypen een
+herkenbaar testitem aan, wijzigen dit, annuleren eenmaal verwijderen en bevestigen
+vervolgens verwijderen. Controleer daarnaast een verlopen sessie, serverveldfouten,
+een onbekende route en de mobiele indeling. Gebruik hiervoor uitsluitend testdata.

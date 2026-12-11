@@ -52,7 +52,7 @@ function Register() {
 
             <p>Maak een nieuw account aan.</p>
 
-            <form onSubmit={handleSubmit}>
+            <form className="auth-form" onSubmit={handleSubmit}>
 
                 <label htmlFor="register-email">
                     E-mailadres
