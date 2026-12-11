@@ -7,6 +7,8 @@ import Weather from './components/Weather.jsx'
 import ContactForm from './components/ContactForm.jsx'
 import Projects from './pages/Projects.jsx'
 import ProjectDetail from './pages/ProjectDetail.jsx'
+import Blog from './pages/Blog.jsx'
+import BlogDetail from './pages/BlogDetail.jsx'
 
 function App() {
 
@@ -32,6 +34,8 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/projects/:id" element={<ProjectDetail />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/:id" element={<BlogDetail />} />
           </Routes>
 
         </div>
