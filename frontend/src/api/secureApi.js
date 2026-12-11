@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5111/api";
+const API_URL = import.meta.env?.VITE_API_URL || "/api";
 
 /* API-FOUT
    Bewaart de statuscode en veldfouten voor formulieren en routing. */

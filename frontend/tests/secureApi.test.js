@@ -5,7 +5,7 @@ import { getProjects, getProjectById, createProject, updateProject, deleteProjec
 import { getBlogposts, getBlogpostById, createBlogpost, updateBlogpost, deleteBlogpost } from '../src/api/blogpostsApi.js'
 import { register, login, getCurrentUser, logout } from '../src/api/authApi.js'
 
-const baseUrl = "http://localhost:5111/api";
+const baseUrl = "/api";
 
 function jsonResponse(data, status = 200) {
     return new Response(JSON.stringify(data), {

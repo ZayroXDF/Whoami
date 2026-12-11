@@ -16,9 +16,11 @@ public class CustomWebApplicationFactory
     protected override void ConfigureWebHost(
         IWebHostBuilder builder)
     {
-        const string connectionString =
-            "Server=.\\SQLEXPRESS;Database=WhoamiTestDb;" +
-            "Trusted_Connection=True;TrustServerCertificate=True;";
+        var connectionString =
+        Environment.GetEnvironmentVariable(
+            "ConnectionStrings__DefaultConnection")
+        ?? "Server=.\\SQLEXPRESS;Database=WhoamiTestDb;" +
+        "Trusted_Connection=True;TrustServerCertificate=True;";
 
         // Ook de configuratie verwijst uitsluitend naar de testdatabase.
         builder.UseSetting("ConnectionStrings:DefaultConnection", connectionString);
