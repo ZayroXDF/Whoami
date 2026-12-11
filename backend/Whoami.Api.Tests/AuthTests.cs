@@ -10,9 +10,11 @@ public class AuthTests
 {
     [Fact]
         public async Task Register_NewUser_Returns200OK()
+
         {
             using var factory = new CustomWebApplicationFactory();
             using var client = factory.CreateClient();
+            await CsrfTestHelper.AddCsrfTokenAsync(client);
             using var scope = factory.Services.CreateScope();
 
             var userManager = scope.ServiceProvider
@@ -64,6 +66,7 @@ public class AuthTests
         {
             using var factory = new CustomWebApplicationFactory();
             using var client = factory.CreateClient();
+            await CsrfTestHelper.AddCsrfTokenAsync(client);
             using var scope = factory.Services.CreateScope();
 
             var userManager = scope.ServiceProvider
@@ -96,6 +99,9 @@ public class AuthTests
 
                 // Assert: login moet slagen
                 Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+                // Na inloggen hoort het token bij de ingelogde gebruiker.
+                await CsrfTestHelper.AddCsrfTokenAsync(client);
             }
             finally
             {
@@ -115,6 +121,7 @@ public class AuthTests
         {
             using var factory = new CustomWebApplicationFactory();
             using var client = factory.CreateClient();
+            await CsrfTestHelper.AddCsrfTokenAsync(client);
             using var scope = factory.Services.CreateScope();
 
             var userManager = scope.ServiceProvider
@@ -169,6 +176,7 @@ public class AuthTests
         {
             using var factory = new CustomWebApplicationFactory();
             using var client = factory.CreateClient();
+            await CsrfTestHelper.AddCsrfTokenAsync(client);
             using var scope = factory.Services.CreateScope();
 
             var userManager = scope.ServiceProvider

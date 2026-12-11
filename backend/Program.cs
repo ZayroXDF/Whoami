@@ -3,8 +3,12 @@ using Microsoft.EntityFrameworkCore;
 using Whoami.Api.Data;
 using Whoami.Api.Endpoints;
 using Whoami.Api.Services;
+using Microsoft.AspNetCore.Antiforgery;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Invoer-DTO's valideren voordat een endpoint wordt uitgevoerd.
+builder.Services.AddValidation();
 
 // Swagger registreren
 builder.Services.AddEndpointsApiExplorer();
@@ -63,6 +67,18 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddScoped<ProjectService>();
 builder.Services.AddScoped<BlogpostService>();
 
+// CSRF-BEVEILIGING REGISTREREN
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-CSRF-TOKEN";
+
+    options.Cookie.Name = "Whoami.Antiforgery";
+
+    options.Cookie.HttpOnly = true;
+
+    options.Cookie.SameSite = SameSiteMode.Strict;
+});
+
 var app = builder.Build();
 
 
@@ -98,6 +114,46 @@ app.UseCors("ReactFrontend");
 // Authenticatie en autorisatie inschakelen
 app.UseAuthentication();
 app.UseAuthorization();
+
+// CSRF-BEVEILIGING CONTROLEREN
+app.Use(async (context, next) =>
+{
+    var method = context.Request.Method;
+
+    var isApiRequest =
+        context.Request.Path.StartsWithSegments("/api");
+
+    var requiresValidation =
+        HttpMethods.IsPost(method) ||
+        HttpMethods.IsPut(method) ||
+        HttpMethods.IsPatch(method) ||
+        HttpMethods.IsDelete(method);
+
+    if (isApiRequest && requiresValidation)
+    {
+        var antiforgery = context.RequestServices
+            .GetRequiredService<IAntiforgery>();
+
+        try
+        {
+            await antiforgery.ValidateRequestAsync(context);
+        }
+        catch (AntiforgeryValidationException)
+        {
+            context.Response.StatusCode =
+                StatusCodes.Status400BadRequest;
+
+            await context.Response.WriteAsJsonAsync(new
+            {
+                Message = "Ongeldig of ontbrekend CSRF-token."
+            });
+
+            return;
+        }
+    }
+
+    await next(context);
+});
 
 // Swagger inschakelen
 if (app.Environment.IsDevelopment())

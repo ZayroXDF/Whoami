@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using Xunit;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Identity;
@@ -45,6 +45,7 @@ public class ProjectTests
         // Arrange: API starten zonder in te loggen
         using var factory = new CustomWebApplicationFactory();
         using var client = factory.CreateClient();
+        await CsrfTestHelper.AddCsrfTokenAsync(client);
 
         // Act: proberen een project toe te voegen
         var response = await client.PostAsJsonAsync("/api/projects", new
@@ -65,6 +66,7 @@ public class ProjectTests
     {
         using var factory = new CustomWebApplicationFactory();
         using var client = factory.CreateClient();
+        await CsrfTestHelper.AddCsrfTokenAsync(client);
 
         var email = $"gast-{Guid.NewGuid()}@test.nl";
         var password = "Test123!";
@@ -92,6 +94,9 @@ public class ProjectTests
                 });
 
             Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+            // Na inloggen hoort het token bij de ingelogde gebruiker.
+            await CsrfTestHelper.AddCsrfTokenAsync(client);
 
             // Project proberen toe te voegen
             var response = await client.PostAsJsonAsync(
@@ -130,6 +135,7 @@ public class ProjectTests
     {
         using var factory = new CustomWebApplicationFactory();
         using var client = factory.CreateClient();
+        await CsrfTestHelper.AddCsrfTokenAsync(client);
 
         var email = $"editor-{Guid.NewGuid()}@test.nl";
         var password = "Test123!";
@@ -167,6 +173,9 @@ public class ProjectTests
                 new { Email = email, Password = password });
 
             Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+            // Na inloggen hoort het token bij de ingelogde gebruiker.
+            await CsrfTestHelper.AddCsrfTokenAsync(client);
 
             // Project aanmaken
             var response = await client.PostAsJsonAsync(
@@ -225,6 +234,7 @@ public class ProjectTests
     {
         using var factory = new CustomWebApplicationFactory();
         using var client = factory.CreateClient();
+        await CsrfTestHelper.AddCsrfTokenAsync(client);
         using var scope = factory.Services.CreateScope();
 
         var userManager = scope.ServiceProvider
@@ -318,6 +328,7 @@ public class ProjectTests
         {
             using var factory = new CustomWebApplicationFactory();
             using var client = factory.CreateClient();
+            await CsrfTestHelper.AddCsrfTokenAsync(client);
             using var scope = factory.Services.CreateScope();
 
             var userManager = scope.ServiceProvider
@@ -421,6 +432,9 @@ public class ProjectTests
             new { Email = email, Password = password });
 
         Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+        // Na inloggen hoort het token bij de ingelogde gebruiker.
+        await CsrfTestHelper.AddCsrfTokenAsync(client);
 
         return user;
     }

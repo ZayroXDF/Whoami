@@ -9,6 +9,9 @@ import Projects from './pages/Projects.jsx'
 import ProjectDetail from './pages/ProjectDetail.jsx'
 import Blog from './pages/Blog.jsx'
 import BlogDetail from './pages/BlogDetail.jsx'
+import Login from './pages/Login.jsx'
+import Register from './pages/Register.jsx'
+import ProtectedRoute from './components/ProtectedRoute.jsx'
 
 function App() {
 
@@ -31,12 +34,42 @@ function App() {
 
           {/* PAGINAROUTES */}
           <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/projects" element={<Projects />} />
-            <Route path="/projects/:id" element={<ProjectDetail />} />
-            <Route path="/blog" element={<Blog />} />
-            <Route path="/blog/:id" element={<BlogDetail />} />
-          </Routes>
+
+          {/* OPENBARE PAGINA'S */}
+          <Route path="/" element={<Home />} />
+
+          <Route path="/projects" element={<Projects />} />
+
+          <Route path="/projects/:id" element={<ProjectDetail />} />
+
+          <Route path="/blog" element={<Blog />} />
+
+          <Route path="/blog/:id" element={<BlogDetail />} />
+
+          {/* AUTHENTICATIEPAGINA'S */}
+          <Route path="/login" element={<Login />} />
+
+          <Route path="/register" element={<Register />} />
+
+          {/* BEVEILIGDE BEHEERPAGINA */}
+          <Route
+              path="/beheer"
+              element={
+                  <ProtectedRoute editorOnly={true}>
+                      <section className="page-intro">
+
+                          <h1>Beheer</h1>
+
+                          <p>
+                              Hier kun je projecten en blogberichten beheren.
+                          </p>
+
+                      </section>
+                  </ProtectedRoute>
+              }
+          />
+
+      </Routes>
 
         </div>
 

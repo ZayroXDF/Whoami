@@ -1,30 +1,26 @@
-const API_URL = "http://localhost:5111/api/projects";
+import { secureApi } from './secureApi.js'
 
-// Alle projecten ophalen vanuit de backend
+// Alle projecten ophalen vanuit de backend.
 export async function getProjects() {
-
-    const response = await fetch(API_URL);
-
-    // Controleren of het HTTP-verzoek succesvol is
-    if (!response.ok) {
-        throw new Error("Projecten konden niet worden geladen.");
-    }
-
-    // JSON-gegevens teruggeven
-    return response.json();
+    return secureApi(`/projects`);
 }
 
-// Eén project ophalen op basis van het ID
+// Een project ophalen op basis van het ID.
 export async function getProjectById(id) {
+    return secureApi(`/projects/${id}`);
+}
 
-    const response = await fetch(`${API_URL}/${id}`);
+// Een project toevoegen; de API geeft het aangemaakte item terug.
+export async function createProject(data) {
+    return secureApi(`/projects`, { method: "POST", body: data });
+}
 
-    // Controleer of de response succesvol is.
-    if (!response.ok) {
-        throw new Error("Project kon niet worden geladen.");
-    }
+// Een project wijzigen; een geslaagde 204-response geeft null terug.
+export async function updateProject(id, data) {
+    return secureApi(`/projects/${id}`, { method: "PUT", body: data });
+}
 
-    // Geef de JSON-gegevens terug.
-    return response.json();
-
+// Een project verwijderen met CSRF-beveiliging.
+export async function deleteProject(id) {
+    return secureApi(`/projects/${id}`, { method: "DELETE" });
 }

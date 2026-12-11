@@ -302,3 +302,86 @@ Ook heb ik met SQL Server Management Studio gecontroleerd of de gegevens correct
 ## 8. Repository
 
 GitHub: https://github.com/ZayroXDF/Whoami
+
+## 9. Opdracht 5 - beveiliging, validatie en frontend-API
+
+De gecombineerde ronde 1 en 2 is gecontroleerd op 11 december 2026. De eerdere
+18 tests en hun assertions zijn behouden. De actuele suite bevat 88 geslaagde
+xUnit-testgevallen, inclusief aanvullende CSRF-, sessie-, rollen- en validatietests.
+De resultaten in hoofdstuk 7 beschrijven de eerdere basis van 18 tests.
+
+### Backendvalidatie
+
+`Program.cs` registreert `AddValidation()`. .NET 10 valideert daarmee de invoer-DTO's
+voordat de endpointcode gegevens opslaat. Zie ook de
+[Microsoft-documentatie over validatie](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/validation?view=aspnetcore-10.0).
+Create- en Update-DTO's gebruiken dezelfde regels; Response-DTO's blijven ongewijzigd.
+
+| Veld | Regels |
+|---|---|
+| Titel | Verplicht, maximaal 200 tekens |
+| Projectbeschrijving | Verplicht, maximaal 10000 tekens |
+| Categorie | Verplicht, maximaal 100 tekens; vrije tekst |
+| Bloginhoud | Verplicht, maximaal 50000 tekens |
+| GitHubUrl | Leeg of weggelaten toegestaan; maximaal 2048 tekens; anders HTTPS naar github.com, zonder gebruikersinformatie of afwijkende poort; expliciet null wordt geweigerd |
+| Datum / Publicatiedatum | Geldige datum, niet DateTime.MinValue; geen beperking op toekomstige datums |
+| Email | Verplicht, geldig formaat, maximaal 256 tekens |
+| Password | Verplicht; Identity bewaakt bij registratie de bestaande wachtwoordregels |
+
+Alleen witruimte geldt niet als geldige verplichte tekst. Ongeldige DTO-invoer geeft
+400 met een `errors`-object. Ongeldige JSON of niet-converteerbare datums kunnen een
+400 zonder veldfouten geven. Identity behoudt zijn eigen foutlijst bij bijvoorbeeld
+zwakke wachtwoorden of dubbele registratie. Er zijn geen databasemigraties uitgevoerd.
+De grenzen gelden voor nieuwe schrijfacties; bestaande records worden niet aangepast.
+
+### CSRF en testdatabase
+
+`CsrfTestHelper` haalt een token op via dezelfde client die cookies bewaart.
+Na succesvolle login wordt een nieuw token opgehaald voor de ingelogde identiteit.
+Negatieve tests controleren ook ontbrekende, ongeldige en voor-login-tokens.
+De middlewarevolgorde blijft behouden: autorisatie kan een verzoek al met 401/403
+weigeren voordat CSRF wordt gecontroleerd.
+
+`CustomWebApplicationFactory` vervangt zowel de configuratie als de EF-configuratie
+en controleert voor databasegebruik dat de database `WhoamiTestDb` heet. Aanvullende
+tests controleren ook de daadwerkelijke databaseverbinding. Cleanup verwijdert
+uitsluitend de eigen testgebruikers en de vastgelegde ID's van eigen testrecords.
+
+### Centrale frontend-API
+
+`frontend/src/api/secureApi.js` verzorgt cookies, verse CSRF-tokens en foutafhandeling.
+De bestaande authenticatiefuncties en GET-functies blijven beschikbaar.
+`projectsApi.js` exporteert daarnaast `createProject`, `updateProject`, `deleteProject`;
+`blogpostsApi.js` exporteert `createBlogpost`, `updateBlogpost`, `deleteBlogpost`.
+Endpointnamen en DTO-velden zijn behouden.
+
+- 200/201: de ontvangen JSON teruggeven.
+- 204: `null` teruggeven zonder JSON te verwachten.
+- 400/401/403/404: `ApiError` met `status`, `message` en eventuele `errors`.
+- Netwerkproblemen: `ApiError` met status 0.
+- CSRF-fouten: melding behouden, zonder een schrijfactie automatisch te herhalen.
+
+Het bestaande API-adres staat nu centraal: `http://localhost:5111/api`.
+`csrfApi.js` behoudt de bestaande export `getCsrfToken`.
+Veldfouten worden nog niet in beheerformulieren getoond: de visuele beheeromgeving
+valt buiten deze ronde. Er zijn geen styling- of routeringswijzigingen aangebracht.
+
+### Controles uitvoeren
+
+Vanuit de repositoryhoofdmap:
+
+```powershell
+dotnet test backend/Whoami.slnx --verbosity quiet
+dotnet build backend/Whoami.slnx --configuration Release
+Push-Location frontend
+npm.cmd test
+npm.cmd run lint
+npm.cmd run build
+Pop-Location
+git diff --check
+git status --short
+```
+
+De 24 frontend-API-tests gebruiken de ingebouwde Node-testrunner en gemockte fetch.
+Ze controleren verzoeken en responseafhandeling; browsergedrag van cookies/CORS
+moet bij de latere beheeromgeving nog handmatig worden gecontroleerd.

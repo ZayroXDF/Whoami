@@ -1,25 +1,26 @@
-const API_URL = "http://localhost:5111/api/blogposts";
+import { secureApi } from './secureApi.js'
 
-/* ALLE BLOGBERICHTEN OPHALEN */
+// Alle blogberichten ophalen vanuit de backend.
 export async function getBlogposts() {
-
-    const response = await fetch(API_URL);
-
-    if (!response.ok) {
-        throw new Error("Blogberichten konden niet worden geladen.");
-    }
-
-    return response.json();
+    return secureApi(`/blogposts`);
 }
 
-/* SPECIFIEK BLOGBERICHT OPHALEN */
+// Een blogbericht ophalen op basis van het ID.
 export async function getBlogpostById(id) {
+    return secureApi(`/blogposts/${id}`);
+}
 
-    const response = await fetch(`${API_URL}/${id}`);
+// Een blogbericht toevoegen; de API geeft het aangemaakte item terug.
+export async function createBlogpost(data) {
+    return secureApi(`/blogposts`, { method: "POST", body: data });
+}
 
-    if (!response.ok) {
-        throw new Error("Blogbericht kon niet worden geladen.");
-    }
+// Een blogbericht wijzigen; een geslaagde 204-response geeft null terug.
+export async function updateBlogpost(id, data) {
+    return secureApi(`/blogposts/${id}`, { method: "PUT", body: data });
+}
 
-    return response.json();
+// Een blogbericht verwijderen met CSRF-beveiliging.
+export async function deleteBlogpost(id) {
+    return secureApi(`/blogposts/${id}`, { method: "DELETE" });
 }

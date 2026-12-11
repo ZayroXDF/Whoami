@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Whoami.Api.Data;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.Configuration;
 
 namespace Whoami.Api.Tests;
 
@@ -14,19 +16,36 @@ public class CustomWebApplicationFactory
     protected override void ConfigureWebHost(
         IWebHostBuilder builder)
     {
+        const string connectionString =
+            "Server=.\\SQLEXPRESS;Database=WhoamiTestDb;" +
+            "Trusted_Connection=True;TrustServerCertificate=True;";
+
+        // Ook de configuratie verwijst uitsluitend naar de testdatabase.
+        builder.UseSetting("ConnectionStrings:DefaultConnection", connectionString);
+
         builder.ConfigureTestServices(services =>
         {
             // Bestaande databaseconfiguratie verwijderen
             services.RemoveAll<DbContextOptions<AppDbContext>>();
+            services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
 
             // Aparte testdatabase gebruiken
-            services.AddDbContext<AppDbContext>(options =>
-                options.UseSqlServer(
-                    "Server=.\\SQLEXPRESS;" +
-                    "Database=WhoamiTestDb;" +
-                    "Trusted_Connection=True;" +
-                    "TrustServerCertificate=True;"
-                ));
+            services.AddDbContext<AppDbContext>((provider, options) =>
+            {
+                var configuredConnection = provider.GetRequiredService<IConfiguration>()
+                    .GetConnectionString("DefaultConnection");
+
+                var connection = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(
+                    configuredConnection);
+
+                // Stop vóór databasegebruik wanneer de database onverwacht afwijkt.
+                if (connection.InitialCatalog != "WhoamiTestDb")
+                {
+                    throw new InvalidOperationException("Tests mogen alleen WhoamiTestDb gebruiken.");
+                }
+
+                options.UseSqlServer(configuredConnection);
+            });
         });
     }
 }

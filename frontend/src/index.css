@@ -1070,3 +1070,34 @@ footer p {
 #form-resultaat {
     margin-top: 15px;
 }
+
+/* --------------------------------------------------
+   AUTHENTICATIE
+-------------------------------------------------- */
+
+.auth-role {
+    font-size: 0.85rem;
+    opacity: 0.75;
+}
+
+.logout-button {
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    color: inherit;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    opacity: 0.8;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.top-nav {
+    flex-wrap: wrap;
+}

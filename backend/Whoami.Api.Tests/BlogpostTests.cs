@@ -44,6 +44,7 @@ public class BlogpostTests
         // Arrange
         using var factory = new CustomWebApplicationFactory();
         using var client = factory.CreateClient();
+        await CsrfTestHelper.AddCsrfTokenAsync(client);
 
         // Act: blogpost aanmaken zonder in te loggen
         var response = await client.PostAsJsonAsync(
@@ -67,6 +68,7 @@ public class BlogpostTests
     {
         using var factory = new CustomWebApplicationFactory();
         using var client = factory.CreateClient();
+        await CsrfTestHelper.AddCsrfTokenAsync(client);
         using var scope = factory.Services.CreateScope();
 
         var userManager = scope.ServiceProvider
@@ -90,6 +92,9 @@ public class BlogpostTests
                 new { Email = email, Password = password });
 
             Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+            // Na inloggen hoort het token bij de ingelogde gebruiker.
+            await CsrfTestHelper.AddCsrfTokenAsync(client);
 
             // Act: proberen een blogpost aan te maken
             var response = await client.PostAsJsonAsync(
@@ -122,6 +127,7 @@ public class BlogpostTests
     {
         using var factory = new CustomWebApplicationFactory();
         using var client = factory.CreateClient();
+        await CsrfTestHelper.AddCsrfTokenAsync(client);
         using var scope = factory.Services.CreateScope();
 
         var userManager = scope.ServiceProvider
@@ -161,6 +167,9 @@ public class BlogpostTests
                 new { Email = email, Password = password });
 
             Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+            // Na inloggen hoort het token bij de ingelogde gebruiker.
+            await CsrfTestHelper.AddCsrfTokenAsync(client);
 
             // Act: blogpost aanmaken
             var response = await client.PostAsJsonAsync(
@@ -212,6 +221,7 @@ public class BlogpostTests
     {
         using var factory = new CustomWebApplicationFactory();
         using var client = factory.CreateClient();
+        await CsrfTestHelper.AddCsrfTokenAsync(client);
         using var scope = factory.Services.CreateScope();
 
         var userManager = scope.ServiceProvider
@@ -251,6 +261,9 @@ public class BlogpostTests
                 new { Email = email, Password = password });
 
             Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+            // Na inloggen hoort het token bij de ingelogde gebruiker.
+            await CsrfTestHelper.AddCsrfTokenAsync(client);
 
             // Blogpost aanmaken
             var createResponse = await client.PostAsJsonAsync(
@@ -324,6 +337,7 @@ public class BlogpostTests
     {
         using var factory = new CustomWebApplicationFactory();
         using var client = factory.CreateClient();
+        await CsrfTestHelper.AddCsrfTokenAsync(client);
         using var scope = factory.Services.CreateScope();
 
         var userManager = scope.ServiceProvider
@@ -363,6 +377,9 @@ public class BlogpostTests
                 new { Email = email, Password = password });
 
             Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+            // Na inloggen hoort het token bij de ingelogde gebruiker.
+            await CsrfTestHelper.AddCsrfTokenAsync(client);
 
             // Blogpost aanmaken
             var createResponse = await client.PostAsJsonAsync(
