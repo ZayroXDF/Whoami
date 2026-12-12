@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Whoami.Api.Data;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Data.SqlClient;
 
 namespace Whoami.Api.Tests;
 
@@ -23,6 +24,13 @@ public class CustomWebApplicationFactory
         "Trusted_Connection=True;TrustServerCertificate=True;";
 
         // Ook de configuratie verwijst uitsluitend naar de testdatabase.
+        SqlConnectionStringBuilder connectionBuilder =
+            new SqlConnectionStringBuilder(connectionString);
+        if (connectionBuilder.InitialCatalog != "WhoamiTestDb")
+        {
+            throw new InvalidOperationException("Tests mogen alleen WhoamiTestDb gebruiken.");
+        }
+
         builder.UseSetting("ConnectionStrings:DefaultConnection", connectionString);
 
         builder.ConfigureTestServices(services =>
