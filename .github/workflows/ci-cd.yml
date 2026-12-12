@@ -47,6 +47,8 @@ jobs:
           done
 
           echo "SQL Server failed to become ready."
+          docker inspect --format 'Status={{.State.Status}} ExitCode={{.State.ExitCode}} OOMKilled={{.State.OOMKilled}} Error={{.State.Error}}' ${{ job.services.db.id }}
+          free -h
           docker logs ${{ job.services.db.id }}
           exit 1
 
