@@ -23,7 +23,7 @@ jobs:
         env:
           ACCEPT_EULA: "Y"
           MSSQL_PID: Developer
-          MSSQL_SA_PASSWORD: ${{ secrets.SQL_secret_database_password }}
+          MSSQL_SA_PASSWORD: ${{ secrets.CI_SQL_PASSWORD }}
         ports:
           - "1433:1433"
 
@@ -35,7 +35,7 @@ jobs:
             --health-start-period 30s
 
     env:
-      ConnectionStrings__DefaultConnection: "Server=127.0.0.1,1433;Database=WhoamiTestDb;User Id=sa;Password=${{ secrets.SQL_secret_database_password }};Encrypt=True;TrustServerCertificate=True;"
+      ConnectionStrings__DefaultConnection: "Server=127.0.0.1,1433;Database=WhoamiTestDb;User Id=sa;Password=${{ secrets.CI_SQL_PASSWORD }};Encrypt=True;TrustServerCertificate=True;"
 
     steps:
       - name: Checkout repository
