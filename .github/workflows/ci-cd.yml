@@ -27,19 +27,28 @@ jobs:
         ports:
           - "1433:1433"
 
-        options: >-
-          --health-cmd "SQLCMDPASSWORD=\"$MSSQL_SA_PASSWORD\" /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1,1433 -U sa -C -Q \"SELECT 1\" -b"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 15
-          --health-start-period 30s
-
     env:
       ConnectionStrings__DefaultConnection: "Server=127.0.0.1,1433;Database=WhoamiTestDb;User Id=sa;Password=${{ secrets.CI_SQL_PASSWORD }};Encrypt=True;TrustServerCertificate=True;"
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Wait for SQL Server
+        run: |
+          for i in {1..30}; do
+            echo "SQL Server connection attempt $i"
+
+            if docker exec ${{ job.services.db.id }} sh -c 'SQLCMDPASSWORD="$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1,1433 -U sa -C -Q "SELECT 1" -b'; then
+              echo "SQL Server is ready."
+              exit 0
+            fi
+
+            sleep 5
+          done
+
+          echo "SQL Server failed to become ready."
+          docker logs ${{ job.services.db.id }}
+          exit 1
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
@@ -53,6 +62,7 @@ jobs:
         run: dotnet ef database update --project backend/Whoami.Api.csproj --startup-project backend/Whoami.Api.csproj
       - name: Run backend tests
         run: dotnet test backend/Whoami.Api.Tests/Whoami.Api.Tests.csproj --configuration Release
+
 
   frontend-build:
     runs-on: ubuntu-latest
