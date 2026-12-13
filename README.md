@@ -1,550 +1,1473 @@
-# Whoami – Portfolio Backend
+# Whoami – Full-stack Portfolio
 
-Dit project is de backend van mijn Whoami-portfolio, ontwikkeld voor WPFW Opdracht 3 en 4 van de opleiding HBO-ICT Software Development aan De Haagse Hogeschool.
+**Ontwikkelaar:** Zayro Delgado Fortes
+**Opleiding:** HBO-ICT – Software Development
+**Onderwijsinstelling:** De Haagse Hogeschool
+**Vak:** Web Programming Frameworks (WPFW)
+**Versie:** 1.1
+**Laatste actualisatie:** 13 december 2026
 
-De backend is gebouwd met ASP.NET Core Minimal API en ondersteunt CRUD-bewerkingen voor projecten en blogposts. Daarnaast heb ik authenticatie en autorisatie toegevoegd met ASP.NET Core Identity. Met rollen wordt bepaald welke gebruikers gegevens mogen toevoegen, wijzigen of verwijderen.
+## 1. Projectbeschrijving
 
-## Actuele opleverstatus opdracht 5 (11 december 2026)
+Whoami is mijn persoonlijke full-stack portfolioapplicatie, ontwikkeld tijdens het vak Web Programming Frameworks (WPFW).
 
-De oudere hoofdstukken hieronder beschrijven de backendontwikkeling. Deze actuele
-sectie en de hoofdstukken over opdracht 5 beschrijven de huidige React-applicatie.
+Het portfolio biedt bezoekers informatie over mijn achtergrond, vaardigheden, projecten en blogposts. Daarnaast bevat de applicatie een beveiligde beheeromgeving waarin bevoegde gebruikers projecten en blogposts kunnen toevoegen, wijzigen en verwijderen.
 
-### Installeren en starten
+De applicatie bestaat uit een React-frontend, een ASP.NET Core Minimal API-backend en een SQL Server-database.
 
-Benodigd: .NET 10 SDK, SQL Server Express, Node.js/npm passend bij de engines in
-frontend/package-lock.json. Gebruik PowerShell en npm.cmd. Installeer voor deployment
-ASP.NET Core/.NET-runtime 10.0.16 of hoger binnen .NET 10; lokaal staat nog 10.0.13.
+Voor opdracht 6 is de applicatie gecontaineriseerd met Docker en gepubliceerd naar Microsoft Azure. Met GitHub Actions worden wijzigingen automatisch getest, gebouwd en gepubliceerd via een CI/CD-pipeline.
+
+### Projectlinks
+
+- [Live portfolio](https://whoami-frontend.mangoforest-80ee07f1.belgiumcentral.azurecontainerapps.io)
+- [GitHub-repository](https://github.com/ZayroXDF/Whoami)
+- [GitHub Actions](https://github.com/ZayroXDF/Whoami/actions)
+- [Oorspronkelijk portfolio](https://zayroxdf.github.io/Whoami/)
+
+## 2. Functionaliteiten
+
+### Openbare functionaliteiten
+
+- Homepage met persoonlijke informatie en vaardigheden.
+- Projectenoverzicht met gegevens uit de database.
+- Dynamische projectdetailpagina's.
+- Blogoverzicht met gegevens uit de database.
+- Dynamische blogdetailpagina's.
+- Actuele weersinformatie via Open-Meteo voor Den Haag.
+- Contactformulier met lokale invoervalidatie.
+- Registreren, inloggen en uitloggen.
+- Navigatie via React Router.
+
+### Beheerfunctionaliteiten
+
+- Projecten toevoegen, bekijken, wijzigen en verwijderen.
+- Blogposts toevoegen, bekijken, wijzigen en verwijderen.
+- Beveiligde beheerpagina's.
+- Herbruikbare formulieren.
+- Frontend- en backendvalidatie.
+- Weergave van veldspecifieke foutmeldingen.
+- Bevestiging voordat gegevens worden verwijderd.
+- Afhandeling van verlopen gebruikerssessies.
+- Bescherming tegen dubbele formulierverzending.
+
+## 3. Gebruikte technieken
+
+| Onderdeel | Technologie |
+|---|---|
+| Frontend | React, JavaScript, HTML en CSS |
+| Routering | React Router |
+| Frontend build | Vite |
+| Package management | Node.js 24 en npm |
+| Codekwaliteit | ESLint |
+| Backend | C# en .NET 10 |
+| API | ASP.NET Core Minimal API |
+| ORM | Entity Framework Core |
+| Lokale database | SQL Server Express |
+| Cloud database | Azure SQL Database |
+| Databasebeheer | SQL Server Management Studio |
+| Authenticatie | ASP.NET Core Identity |
+| API-documentatie | Swagger UI |
+| Backendtests | xUnit en WebApplicationFactory |
+| Frontendtests | Node.js Test Runner |
+| Containerisatie | Docker en Docker Compose |
+| Webserver | Nginx |
+| Cloudplatform | Microsoft Azure |
+| Container Registry | Azure Container Registry |
+| Hosting | Azure Container Apps |
+| CI/CD | GitHub Actions |
+| Cloudauthenticatie | OpenID Connect en Managed Identity |
+| Versiebeheer | Git en GitHub |
+
+## 4. Ontwikkeling per opdracht
+
+| Opdracht | Ontwikkeling |
+|---|---|
+| Opdracht 1 | Opzetten van het oorspronkelijke portfolio met HTML en CSS |
+| Opdracht 2 | Verdere ontwikkeling van de frontend en JavaScript-functionaliteiten |
+| Opdracht 3 | Ontwikkeling van de ASP.NET Core-backend, database en CRUD-endpoints |
+| Opdracht 4 | Authenticatie, rolgebaseerde autorisatie en integratietests |
+| Opdracht 5 | Migratie naar React, API-integratie, beheeromgeving, validatie en beveiliging |
+| Opdracht 6 | Docker, Azure, geautomatiseerde CI/CD en online publicatie |
+
+De oorspronkelijke portfoliofunctionaliteiten zijn waar mogelijk behouden en geïntegreerd in de huidige React-applicatie.
+
+## 5. Architectuur
+
+De applicatie bestaat uit drie hoofdonderdelen:
+
+1. **Presentatielaag:** React-frontend voor gebruikersinteractie.
+2. **Applicatielaag:** ASP.NET Core Minimal API voor bedrijfslogica, validatie, authenticatie en autorisatie.
+3. **Datalaag:** Entity Framework Core en SQL Server voor permanente gegevensopslag.
+
+### Productiearchitectuur
+
+```mermaid
+flowchart TD
+    User[Gebruiker] -->|HTTPS| Frontend
+
+    subgraph Azure[Microsoft Azure]
+        subgraph ACA[Azure Container Apps]
+            Frontend[React en Nginx]
+            Backend[ASP.NET Core Minimal API]
+            Frontend -->|Interne API-verzoeken| Backend
+        end
+
+        Backend -->|Entity Framework Core| Database[(Azure SQL Database)]
+
+        Registry[Azure Container Registry]
+        Registry -->|Frontend image| Frontend
+        Registry -->|Backend image| Backend
+    end
+
+    Developer[Ontwikkelaar] --> GitHub[GitHub Repository]
+    GitHub --> Actions[GitHub Actions CI/CD]
+    Actions -->|OIDC en image push| Registry
+    Actions -->|Automatische deployment| ACA
+```
+
+De frontend communiceert via HTTP-verzoeken met de backend. In productie verwerkt Nginx de frontendbestanden en stuurt verzoeken naar `/api` door naar de interne backend.
+
+De backend communiceert met Azure SQL Database via Entity Framework Core.
+
+De database is onafhankelijk van de frontend- en backendcontainers. Hierdoor blijven gegevens behouden wanneer containers worden vervangen.
+
+### Architectuurkeuzes
+
+**Scheiding van frontend en backend**
+
+De frontend en backend zijn afzonderlijke applicaties. Hierdoor kunnen beide onderdelen onafhankelijk worden ontwikkeld, getest en gebouwd.
+
+**Reverse proxy met Nginx**
+
+Nginx serveert de gebouwde React-applicatie en stuurt API-verzoeken door naar de backend. Hierdoor gebruiken frontend en API in productie hetzelfde publieke domein.
+
+**Managed database**
+
+Azure SQL Database is gekozen om permanente gegevensopslag te realiseren zonder zelf een databasecontainer in productie te hoeven beheren.
+
+**Docker-containerisatie**
+
+Docker zorgt voor een reproduceerbare applicatieomgeving en beperkt verschillen tussen de lokale ontwikkelomgeving en productie.
+
+## 6. Projectstructuur
+```text
+Whoami/
+├── .github/
+│   └── workflows/
+│       ├── ci-cd.yml
+│       └── jekyll-docker.yml
+├── backend/
+│   ├── Data/
+│   ├── DTOs/
+│   ├── Endpoints/
+│   ├── Migrations/
+│   ├── Models/
+│   ├── Properties/
+│   ├── Services/
+│   ├── Validation/
+│   ├── Whoami.Api.Tests/
+│   ├── appsettings.json
+│   ├── appsettings.Development.json
+│   ├── Dockerfile
+│   ├── Program.cs
+│   ├── Whoami.Api.csproj
+│   └── Whoami.slnx
+├── frontend/
+│   ├── nginx/
+│   │   └── default.conf.template
+│   ├── public/
+│   ├── src/
+│   │   ├── api/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   │   └── forms/
+│   │   ├── context/
+│   │   ├── pages/
+│   │   │   └── beheer/
+│   │   ├── utils/
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   └── main.jsx
+│   ├── tests/
+│   ├── Dockerfile
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   └── vite.config.js
+├── docs/
+│   ├── browseracceptatie.md
+│   ├── import-original-portfolio.sql
+│   ├── original-portfolio.json
+│   └── testresultaten.txt
+├── .dockerignore
+├── .env.example
+├── .gitignore
+├── compose.yaml
+└── README.md
+```
+
+Dit overzicht bevat de belangrijkste onderdelen van de repository.
+
+### Backendstructuur
+
+| Onderdeel | Verantwoordelijkheid |
+|---|---|
+| Models | Database-entiteiten |
+| DTOs | Invoer- en uitvoerobjecten |
+| Data | Databasecontext en databaseconfiguratie |
+| Services | CRUD-logica en gegevensverwerking |
+| Endpoints | HTTP-endpoints |
+| Migrations | Versiebeheer van de databasestructuur |
+| Program.cs | Applicatieconfiguratie en middleware |
+| Whoami.Api.Tests | Automatische integratietests |
+| Validation | Aanvullende validatie voor GitHub-URL's en datums |
+| Properties | Configuratie voor het lokaal starten van de backend |
+
+### Frontendstructuur
+
+| Onderdeel | Verantwoordelijkheid |
+|---|---|
+| api | Communicatie met de backend |
+| components | Herbruikbare React-componenten |
+| context | Gedeelde authenticatiestatus |
+| pages | Openbare pagina's en beheerpagina's |
+| utils | Validatie en hulpfuncties |
+| tests | Automatische frontendtests |
+| App.jsx | Layout en routering |
+| components/forms | Herbruikbare formulieren voor projecten en blogposts |
+| pages/beheer | Beveiligde beheeromgeving en CRUD-pagina's |
+| assets | Afbeeldingen en andere visuele bestanden |
+| nginx | Webserverconfiguratie en API-reverse-proxy |
+
+## 7. Lokaal installeren zonder Docker
+
+### 7.1 Vereisten
+
+- Git.
+- .NET 10 SDK.
+- Een actuele beveiligingsversie van de .NET 10-runtime.
+- Node.js 24 en npm.
+- SQL Server Express.
+- SQL Server Management Studio.
+- Visual Studio Code of een andere geschikte IDE.
+
+### 7.2 Repository downloaden
+
+```powershell
+git clone https://github.com/ZayroXDF/Whoami.git
+cd Whoami
+```
+
+### 7.3 Backend installeren
+
+Voer vanuit de hoofdmap van de repository uit:
 
 ```powershell
 dotnet restore backend/Whoami.slnx
-npm.cmd --prefix frontend ci
+```
+
+Controleer of de lokale SQL Server-instance actief is.
+
+De oorspronkelijke ontwikkelomgeving gebruikt SQL Server Express met de instance `SQLEXPRESS` en database `WhoamiDb`.
+
+Configureer indien nodig de connection string via .NET User Secrets of een omgevingsvariabele. Sla geen wachtwoorden op in bestanden die naar GitHub worden gepusht.
+
+Voorbeeld van een lokale connection string met Windows-authenticatie:
+
+```text
+Server=localhost\SQLEXPRESS;Database=WhoamiDb;Trusted_Connection=True;TrustServerCertificate=True;
+```
+
+### 7.4 Entity Framework Core
+
+Installeer indien nodig de EF Core CLI:
+
+```powershell
+dotnet tool install --global dotnet-ef --version 10.0.16
+```
+
+Wanneer deze al geïnstalleerd is, controleer de versie met:
+
+```powershell
+dotnet ef --version
+```
+
+Voer de bestaande migraties uit:
+
+```powershell
+dotnet ef database update --project backend/Whoami.Api.csproj --startup-project backend/Whoami.Api.csproj
+```
+
+Controleer vóór het uitvoeren altijd of de connection string naar de juiste database verwijst.
+
+### 7.5 Backend starten
+
+```powershell
 dotnet run --project backend/Whoami.Api.csproj --launch-profile http
-# In een tweede terminal:
+```
+
+De lokale API is bereikbaar via:
+
+- API: http://localhost:5111/api
+- Swagger: http://localhost:5111/swagger
+
+Swagger is beschikbaar in de Development-omgeving.
+
+### 7.6 Frontend installeren
+
+Open een tweede terminal vanuit de hoofdmap:
+
+```powershell
+npm.cmd --prefix frontend ci
+```
+
+Maak indien nodig het bestand `frontend/.env.local` aan met:
+
+```dotenv
+VITE_API_URL=http://localhost:5111/api
+```
+
+Start de frontend:
+
+```powershell
 npm.cmd --prefix frontend run dev -- --port 5173 --strictPort
 ```
 
-Frontend: http://localhost:5173. API: http://localhost:5111/api. Swagger in Development:
-http://localhost:5111/swagger. Gebruik consequent localhost aan beide kanten.
-Database-installatie en migraties staan in hoofdstuk 3/4; controleer altijd de gekozen database.
+De frontend is bereikbaar via:
 
-### React-structuur, props en state
+http://localhost:5173
 
-De frontend gebruikt React, Vite en React Router zonder extra UI-framework.
-App plaatst Sidebar, Navbar en Footer rond de pagina's. Weather en ContactForm staan
-alleen op de homepage. SkillCard, ProjectCard en BlogCard krijgen inhoud via props.
-Projects bewaart lijst, filter, loading en error in state; BlogCard bewaart open/dicht.
-AuthProvider deelt user, loading, error en login/logout via context.
-ProtectedRoute beveiligt alle beheerpagina's. ProjectForm en BlogpostForm configureren
-ContentForm via initialValues, onSave, onUnauthorized en cancelTo. Lokale state bewaart
-invoer en veldfouten; een ref voorkomt dubbele verzending. ContentList en ContentEdit
-delen de CRUD-flow via contentTypes. De bestaande API-modules blijven de gegevensbron.
+Gebruik consequent `localhost` voor de frontend en backend, zodat de lokale cookie- en CORS-configuratie correct kan functioneren.
 
-`frontend/src/pages/beheer` bevat beheerpagina's; `components/forms` de formulieren;
-`utils` validatie en originele tags; `api` HTTP-functies; `context` de gebruikerssessie.
-Backendstructuur, beveiliging, validatie en alle routes staan in de volgende hoofdstukken.
-Openbaar zijn `/`, `/projects`, `/projects/:id`, `/blog`, `/blog/:id`, `/login`, `/register`.
-De wildcard toont NotFound. Een 404 op openbare detailpagina's geeft nog een algemene laadfout.
+## 8. Database
 
-### Gerichte dependencycontrole
+### 8.1 Database-entiteiten
 
-[GHSA-47j5-f64q-w7xc](https://github.com/advisories/GHSA-47j5-f64q-w7xc)
-is Moderate (CVSS 6.5): resource-uitputting bij Identity-passkeys.
-[GHSA-fq9x-gv3c-8fxr](https://github.com/advisories/GHSA-fq9x-gv3c-8fxr)
-is High (CVSS 7.5): CPU-uitputting door Unicode-normalisatie.
-Binnen .NET 10 zijn 10.0.0 t/m 10.0.15 getroffen; 10.0.16 verhelpt beide.
-Whoami biedt geen passkey-endpoints; Identity-normalisatie wordt wel gebruikt.
-Identity.EntityFrameworkCore en de vereiste EF Design/SqlServer-pakketten zijn naar
-10.0.16 bijgewerkt. Geen major-upgrade of frontenddependencywijziging.
-NuGet-audit meldt nu geen kwetsbare packages, maar de shared runtime 10.0.13 moet
-afzonderlijk worden bijgewerkt en de applicatie daarna herstart. Een groene package-audit
-bewijst niet dat de machine-runtime veilig is.
+De belangrijkste database-entiteiten zijn:
 
-### Formulierbehoud bij sessieverloop: onderzocht ontwerp
+**Project**
 
-Momenteel gaat conceptinvoer verloren bij de 401-loginredirect. Een passende verbetering
-is herauthenticatie in een dialoog terwijl het formulier gemount blijft: conceptwaarden
-blijven uitsluitend in React-geheugen. Controleer na login dezelfde gebruikers-ID;
-wis het concept bij een andere gebruiker, expliciet uitloggen of annuleren.
-Sla nooit automatisch opnieuw op. Geen conceptteksten, wachtwoorden of tokens in URL,
-navigation state, localStorage of sessionStorage: vrije tekst kan persoonsgegevens bevatten.
-Dit ontwerp is onderzocht maar nog niet gebouwd; refresh verliest bewust het concept.
+- Id
+- Titel
+- Beschrijving
+- Categorie
+- GitHubUrl
+- Datum
 
-### Oorspronkelijke inhoud en veilige import
+**Blogpost**
 
-`docs/original-portfolio.json` bevat de broninhoud uit js/project.js en blog.html:
-FoodLink, Hotel Simulator, Smart Environment, Portfolio Website en de drie blogs,
-inclusief de oorspronkelijke aanvullende placeholdertekst. De homepage-intro, Over mij
-en vaardigheidsteksten zijn inhoudelijk behouden. Donkere styling, groene accenten,
-sidebar en kaartstructuur blijven behouden. Contactlinks zijn nog placeholders.
+- Id
+- Titel
+- Inhoud
+- Publicatiedatum
 
-De backend heeft één Categorie, geen tags-array. React hergebruikt de oorspronkelijke
-tags voor deze vier titels als presentatiemetadata, inclusief het oude Java/Web-filter.
-Andere projecten gebruiken hun categorie. Hernoemen verbreekt de oorspronkelijke tagkoppeling.
-Projectdatum 2026-10-12 is een expliciete bronversiedatum, geen bewezen opleverdatum.
-De blogs behouden 11 september 2026. Projectnummers volgen momenteel database-ID's.
+ASP.NET Core Identity voegt daarnaast tabellen toe voor gebruikers, rollen en authenticatiegegevens.
 
-Open docs/import-original-portfolio.sql in SSMS en kies eerst WhoamiTestDb.
-Standaard @Apply=0 voert een preview uit binnen een transactie en doet ROLLBACK.
-Het script gebruikt serializable plus UPDLOCK/HOLDLOCK en genormaliseerde titels.
-Bestaande titels worden overgeslagen: nooit overschrijven of verwijderen. Bestaande
-dubbele titels blijven staan. Na hernoemen kan de oorspronkelijke titel opnieuw ontstaan;
-dit is bronimport, geen synchronisatie. Rollback kan gaten in identity-ID's veroorzaken.
-Preview en tweemaal uitvoeren in dezelfde teruggedraaide testtransactie zijn gecontroleerd.
-Na expliciet gebruikersakkoord is de import op 11 december 2026 op WhoamiDb uitgevoerd:
-vier projecten (IDs 7-10) en drie blogs (IDs 5-7) toegevoegd. De drie bestaande projecten
-en twee bestaande blogs zijn binnen de transactie op ongewijzigde inhoud gecontroleerd.
-Een tweede uitvoering voegde nul records toe. Het opgeslagen script blijft standaard
-in previewmodus (@Apply=0); toekomstige mutaties vereisen opnieuw bewuste toepassing.
+### 8.2 Databaseomgevingen
 
-### Actuele controles en handmatige acceptatie
-
-88 backendtests en 47 frontendtests slagen. Backend Release-build, frontendlint,
-frontendbuild en git diff --check slagen. Release-build: nul waarschuwingen/fouten.
-NuGet-audit inclusief transitieve dependencies en npm-productieaudit melden geen
-bekende kwetsbare packages. Frontendtests zijn helpers/API-mocks, geen DOM-acceptatie.
-Browseracceptatie wordt door de student uitgevoerd: zie [checklist](docs/browseracceptatie.md).
-Eerder waargenomen: anonieme redirect, Gast-weigering en login met cookies/CORS.
-
-```powershell
-dotnet test backend/Whoami.slnx --verbosity quiet
-dotnet build backend/Whoami.slnx --configuration Release
-dotnet list backend/Whoami.slnx package --vulnerable --include-transitive
-npm.cmd --prefix frontend test
-npm.cmd --prefix frontend run lint
-npm.cmd --prefix frontend run build
-npm.cmd --prefix frontend audit --omit=dev
-git diff --check
-```
-
-### Git-historie en resterende beperkingen
-
-25 commits. Vijfde React-commit d2fb041 bestaat, gedateerd 2026-12-11 19:35:19 +0100.
-Alle vijf React-commits zijn op 11 december gemaakt. In de laatste drie weken
-(21 november t/m 11 december) staan negen commits op vier dagen: 24/26 november en
-8/11 december. ISO-week 48 en 50 hebben commits, week 49 niet. De volledige historie
-begint op 3 september, maar bewijst geen drie weken gespreid werk aan opdracht 5.
-Commitdatums zijn niet aangepast. Bespreek dit eerlijk met de docent.
-
-Voorstel volgende commit: `Complete portfolio management, restore original content and document acceptance`.
-De wijzigingen zijn voorbereid als werkboomdiff; nog niet gecommit of gepusht.
-Resterend voor acceptatie: runtime-update en de browsercheck door de student.
-Formulierherstel bij sessieverloop blijft een gedocumenteerde beperking; er wordt in
-de afsluitende ronde geen nieuwe functionaliteit toegevoegd. De goedgekeurde import is uitgevoerd.
-Contactformulier valideert lokaal maar verstuurt geen email. Openbare details tonen
-nog generieke 404-fouten. Er is geen paginering, rollenbeheer of conflictcontrole bij
-gelijktijdige edits. Opdracht 6 is niet gestart.
-
-## 1. Gebruikte technieken
-
-- C# en .NET 10
-- ASP.NET Core Minimal API
-- Entity Framework Core
-- SQL Server Express
-- SQL Server Management Studio (SSMS)
-- Swagger UI (Swashbuckle)
-- Visual Studio Code
-- Git en GitHub
-- ASP.NET Core Identity
-- xUnit voor integratietests
-- Microsoft.AspNetCore.Mvc.Testing (WebApplicationFactory)
-
-## 2. Projectstructuur
-
-De backend is opgedeeld in verschillende onderdelen:
-
-| Map of bestand | Functie |
+| Database | Doel |
 |---|---|
-| Models | Bevat de entiteiten Project en Blogpost |
-| DTOs | Bevat de Create-, Update- en Response-DTO's |
-| Data | Bevat AppDbContext voor de databaseverbinding |
-| Services | Bevat de CRUD-logica |
-| Endpoints | Bevat de HTTP-routes voor projecten en blogposts |
-| Migrations | Bevat de EF Core-databasemigraties |
-| Program.cs | Configureert de database, services en API |
-| AuthEndpoints.cs | Bevat de endpoints voor registreren en inloggen |
-| Whoami.Api.Tests | Bevat de automatische integratietests |
+| WhoamiDb | Lokale ontwikkeling |
+| WhoamiTestDb | Geautomatiseerde integratietests |
+| WhoamiDockerDb | Lokale Docker-omgeving |
+| WhoamiAzureDb | Online productieomgeving |
 
-De applicatie gebruikt een gescheiden lagenstructuur, waarbij endpoints HTTP-verzoeken verwerken, services de bewerkingen uitvoeren en Entity Framework Core de database benadert.
+De testdatabase is gescheiden van de ontwikkel- en productiedatabase.
 
-## 3. Database configureren
+De integratietests controleren expliciet of de geselecteerde database `WhoamiTestDb` is. Hierdoor wordt het risico beperkt dat testgegevens in de verkeerde database worden gewijzigd.
 
-De backend gebruikt een lokale SQL Server Express-database met de naam `WhoamiDb`.
+### 8.3 Oorspronkelijke portfoliogegevens
 
-De connectionstring staat in `backend/appsettings.json`.
+De oorspronkelijke projecten en blogposts zijn tijdens opdracht 5 teruggebracht in de lokale database.
 
-Voorbeeld:
+Op 11 december 2026 zijn vier projecten en drie blogposts toegevoegd aan `WhoamiDb`.
 
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Server=.\\SQLEXPRESS;Database=WhoamiDb;Trusted_Connection=True;TrustServerCertificate=True;"
-  }
-}
-```
+De import is ontworpen om bestaande records niet te overschrijven of te verwijderen. Een tweede uitvoering van de import voegde geen nieuwe records toe.
 
-De SQL Server Express-service moet gestart zijn (controleer dit bijvoorbeeld in Windows Services of SSMS). De database wordt aangemaakt via de migraties in hoofdstuk 4. Wanneer je een andere instance gebruikt, moet je de servernaam in de connectionstring aanpassen.
+Het importscript staat standaard in previewmodus. Het uitvoeren van daadwerkelijke wijzigingen vereist een bewuste keuze.
 
-## 4. Database aanmaken
+De Azure-productiedatabase bevat afzonderlijke gegevens die gebruikt zijn voor de online functionaliteits- en persistentietests.
 
-De database wordt aangemaakt met Entity Framework Core Migrations.
+## 9. REST API
 
-Open een terminal in de map `backend` en voer uit:
+De backend gebruikt REST-endpoints voor projecten, blogposts en authenticatie.
 
-```powershell
-dotnet restore
-dotnet ef database update
-```
+### 9.1 Projecten
 
-Met `dotnet ef database update` worden alle nog niet toegepaste migraties uitgevoerd, waaronder `InitialCreate` (projecten en blogposts) en `AddIdentityTables` (ASP.NET Core Identity). Je hoeft de migraties niet handmatig apart uit te voeren.
-
-Identity gebruikt onder andere de tabellen `AspNetUsers`, `AspNetRoles` en `AspNetUserRoles`. Hierin worden gebruikers, rollen en de bijbehorende koppelingen opgeslagen.
-
-### 4.1 Testdatabase
-
-Voor de automatische integratietests gebruik ik een aparte database met de naam `WhoamiTestDb`. Hierdoor worden de tests niet uitgevoerd op de normale database `WhoamiDb`.
-
-De testdatabase maakt gebruik van dezelfde Entity Framework Core-migraties als de normale database.
-
-Om de testdatabase aan te maken, voer ik vanuit de map `backend` het volgende commando uit:
-
-```powershell
-dotnet ef database update --connection "Server=.\SQLEXPRESS;Database=WhoamiTestDb;Trusted_Connection=True;TrustServerCertificate=True;"
-```
-
-In `CustomWebApplicationFactory.cs` wordt de databaseverbinding tijdens de integratietests vervangen door een verbinding met `WhoamiTestDb`.
-
-Bij tests die gegevens aanmaken, worden de aangemaakte testgebruikers en records achteraf weer verwijderd. Zo blijft de testdatabase zo schoon mogelijk.
-
-## 5. Backend starten
-
-Open een terminal in de hoofdmap van het project en voer uit:
-
-```powershell
-cd backend
-dotnet run
-```
-
-De API draait lokaal op:
-
-`http://localhost:5111`
-
-Swagger UI is beschikbaar via:
-
-`http://localhost:5111/swagger`
-
-Het poortnummer kan verschillen afhankelijk van de lokale configuratie.
-
-## 6. CRUD-endpoints
-
-Voor Project en Blogpost zijn elk vijf endpoints beschikbaar.
-
-| Methode | Project | Blogpost |
+| Methode | Endpoint | Toegang |
 |---|---|---|
-| GET alle | `/api/projects` | `/api/blogposts` |
-| GET op ID | `/api/projects/{id}` | `/api/blogposts/{id}` |
-| POST | `/api/projects` | `/api/blogposts` |
-| PUT | `/api/projects/{id}` | `/api/blogposts/{id}` |
-| DELETE | `/api/projects/{id}` | `/api/blogposts/{id}` |
+| GET | `/api/projects` | Openbaar |
+| GET | `/api/projects/{id}` | Openbaar |
+| POST | `/api/projects` | Editor en Admin |
+| PUT | `/api/projects/{id}` | Editor en Admin |
+| DELETE | `/api/projects/{id}` | Editor en Admin |
 
-De API gebruikt de volgende HTTP-statuscodes:
+### 9.2 Blogposts
 
-- 200 OK – gegevens succesvol opgehaald
-- 201 Created – nieuw item aangemaakt
-- 204 No Content – item gewijzigd of verwijderd
-- 404 Not Found – item niet gevonden
+| Methode | Endpoint | Toegang |
+|---|---|---|
+| GET | `/api/blogposts` | Openbaar |
+| GET | `/api/blogposts/{id}` | Openbaar |
+| POST | `/api/blogposts` | Editor en Admin |
+| PUT | `/api/blogposts/{id}` | Editor en Admin |
+| DELETE | `/api/blogposts/{id}` | Editor en Admin |
 
-## 6.1 Authenticatie en autorisatie
-
-Voor WPFW Opdracht 4 heb ik authenticatie en autorisatie toegevoegd met ASP.NET Core Identity.
-
-Met authenticatie controleert de applicatie wie een gebruiker is. Met autorisatie wordt bepaald welke acties deze gebruiker mag uitvoeren.
-
-### Registreren en inloggen
-
-De API heeft twee endpoints voor authenticatie:
+### 9.3 Authenticatie
 
 | Methode | Endpoint | Functie |
 |---|---|---|
 | POST | `/api/auth/register` | Nieuwe gebruiker registreren |
-| POST | `/api/auth/login` | Inloggen met e-mailadres en wachtwoord |
+| POST | `/api/auth/login` | Inloggen |
+| POST | `/api/auth/logout` | Uitloggen |
+| GET | `/api/auth/me` | Huidige gebruiker en rollen ophalen |
+| GET | `/api/auth/csrf` | CSRF-token ophalen |
 
-Bij registratie wordt een nieuwe gebruiker aangemaakt met de rol `Gast`. Identity zorgt voor het veilig opslaan van wachtwoordhashes. Bij een succesvolle login gebruikt de applicatie cookie-authenticatie.
+Schrijfverzoeken vereisen een geldig CSRF-token.
 
-### Rollen en rechten
+### 9.4 HTTP-statuscodes
 
-De applicatie gebruikt drie rollen: `Gast`, `Editor` en `Admin`.
-
-| Actie | Gast | Editor | Admin |
-|---|---|---|---|
-| Projecten bekijken (GET) | Ja | Ja | Ja |
-| Blogposts bekijken (GET) | Ja | Ja | Ja |
-| Projecten toevoegen (POST) | Nee | Ja | Ja |
-| Projecten wijzigen (PUT) | Nee | Ja | Ja |
-| Projecten verwijderen (DELETE) | Nee | Ja | Ja |
-| Blogposts toevoegen (POST) | Nee | Ja | Ja |
-| Blogposts wijzigen (PUT) | Nee | Ja | Ja |
-| Blogposts verwijderen (DELETE) | Nee | Ja | Ja |
-
-De GET-endpoints zijn openbaar en kunnen ook zonder inloggen worden gebruikt.
-
-Voor POST-, PUT- en DELETE-verzoeken wordt de autorisatiepolicy `EditorOrAdmin` gebruikt. Deze is ingesteld in `Program.cs` en wordt toegepast met `.RequireAuthorization("EditorOrAdmin")`.
-
-### HTTP-statuscodes bij beveiliging
-
-- `200 OK`: registratie of login is geslaagd.
-- `400 Bad Request`: bijvoorbeeld bij een dubbele registratie.
-- `401 Unauthorized`: een gebruiker is niet ingelogd of de login is mislukt.
-- `403 Forbidden`: een ingelogde gebruiker heeft onvoldoende rechten.
-
-Hiermee wordt voorkomen dat onbevoegde gebruikers projecten of blogposts kunnen toevoegen, wijzigen of verwijderen.
-
-### 6.2 Lokaal een Gast, Editor en Admin beschikbaar maken
-
-Deze stappen zijn bedoeld voor een **lokale ontwikkelomgeving** met de database `WhoamiDb`, niet voor productie. De applicatie maakt bij het starten automatisch de rollen `Gast`, `Editor` en `Admin` aan als ze nog niet bestaan. Nieuwe registraties krijgen standaard de rol `Gast`. Er is momenteel geen publiek endpoint om rollen te wijzigen.
-
-**Stap 1 – Start de API** met `dotnet run` vanuit `backend`. Registreer drie verschillende testaccounts via `POST /api/auth/register`, bijvoorbeeld met Swagger UI (`http://localhost:5111/swagger`, indien deze poort wordt gebruikt). Gebruik voor elk account een eigen, sterk wachtwoord. Voorbeeld van de request-body:
-
-```json
-{
-  "email": "gast@localhost.test",
-  "password": "KiesZelfEenSterkWachtwoord!"
-}
-```
-
-Registreer op dezelfde manier `editor@localhost.test` en `admin@localhost.test`. Alle drie zijn op dat moment Gast.
-
-**Stap 2 – Geef de twee accounts hun rol via SSMS.** Maak in SQL Server Management Studio verbinding met dezelfde SQL Server Express-instance als de API. Open een nieuw queryvenster en voer onderstaand script uit. Dit script past alleen de twee expliciet genoemde lokale testaccounts aan en kan opnieuw worden uitgevoerd zonder dubbele rolkoppelingen te maken.
-
-```sql
-USE WhoamiDb;
-GO
-
--- Controleer of de accounts en rollen bestaan.
-SELECT Email FROM dbo.AspNetUsers
-WHERE Email IN ('gast@localhost.test', 'editor@localhost.test', 'admin@localhost.test');
-SELECT Name FROM dbo.AspNetRoles
-WHERE Name IN ('Gast', 'Editor', 'Admin');
-
--- Verwijder voor Editor en Admin hun oorspronkelijke Gast-rol.
-DELETE ur
-FROM dbo.AspNetUserRoles AS ur
-INNER JOIN dbo.AspNetUsers AS u ON u.Id = ur.UserId
-INNER JOIN dbo.AspNetRoles AS r ON r.Id = ur.RoleId
-WHERE u.Email IN ('editor@localhost.test', 'admin@localhost.test')
-  AND r.Name = 'Gast';
-
--- Koppel de juiste rollen aan de twee testaccounts.
-INSERT INTO dbo.AspNetUserRoles (UserId, RoleId)
-SELECT u.Id, r.Id
-FROM dbo.AspNetUsers AS u
-INNER JOIN dbo.AspNetRoles AS r
-    ON (u.Email = 'editor@localhost.test' AND r.Name = 'Editor')
-    OR (u.Email = 'admin@localhost.test' AND r.Name = 'Admin')
-WHERE NOT EXISTS (
-    SELECT 1 FROM dbo.AspNetUserRoles AS ur
-    WHERE ur.UserId = u.Id AND ur.RoleId = r.Id
-);
-
--- Controleer het resultaat.
-SELECT u.Email, r.Name AS Rol
-FROM dbo.AspNetUsers AS u
-INNER JOIN dbo.AspNetUserRoles AS ur ON ur.UserId = u.Id
-INNER JOIN dbo.AspNetRoles AS r ON r.Id = ur.RoleId
-WHERE u.Email IN ('gast@localhost.test', 'editor@localhost.test', 'admin@localhost.test')
-ORDER BY u.Email;
-```
-
-Verwachte rollen: `gast@localhost.test` → Gast, `editor@localhost.test` → Editor en `admin@localhost.test` → Admin.
-
-**Stap 3 – Log opnieuw in.** Gebruik `POST /api/auth/login` met het e-mailadres en wachtwoord van het gewenste account. Gebruik een aparte browsersessie of HTTP-client per rol, zodat oude authenticatiecookies geen invloed hebben. Test daarna bijvoorbeeld `POST /api/projects` of `POST /api/blogposts`: Gast krijgt `403 Forbidden`, Editor en Admin mogen een geldige schrijfactie uitvoeren (`201 Created`). Zonder login krijg je `401 Unauthorized`.
-
-> Let op: de SQL-methode is uitsluitend bedoeld om lokaal testaccounts klaar te zetten. In een echte applicatie hoort rolbeheer via beveiligde beheerdersfunctionaliteit of een gecontroleerde seedprocedure te verlopen.
-
-## 7. Testen
-
-Voor WPFW Opdracht 4 heb ik automatische integratietests toegevoegd met xUnit en `WebApplicationFactory`.
-
-Hiermee test ik de werking van de API door echte HTTP-verzoeken naar de applicatie te sturen. De tests controleren zowel de CRUD-functionaliteit als authenticatie en autorisatie.
-
-De tests staan in de map `backend/Whoami.Api.Tests` en zijn verdeeld over drie bestanden:
-
-| Bestand | Aantal tests | Onderdeel |
-|---|---:|---|
-| `ProjectTests.cs` | 7 | CRUD en autorisatie voor projecten |
-| `BlogpostTests.cs` | 7 | CRUD en autorisatie voor blogposts |
-| `AuthTests.cs` | 4 | Registreren en inloggen |
-| **Totaal** | **18** | |
-
-### 7.1 Testmatrix
-
-| Test | Verwachte statuscode |
+| Statuscode | Betekenis |
 |---|---|
-| Alle projecten ophalen | 200 OK |
-| Niet-bestaand project ophalen | 404 Not Found |
-| Project aanmaken zonder login | 401 Unauthorized |
-| Project aanmaken als Gast | 403 Forbidden |
-| Project aanmaken als Editor | 201 Created |
-| Project wijzigen als Editor | 204 No Content |
-| Project verwijderen als Editor | 204 No Content |
-| Alle blogposts ophalen | 200 OK |
-| Niet-bestaande blogpost ophalen | 404 Not Found |
-| Blogpost aanmaken zonder login | 401 Unauthorized |
-| Blogpost aanmaken als Gast | 403 Forbidden |
-| Blogpost aanmaken als Editor | 201 Created |
-| Blogpost wijzigen als Editor | 204 No Content |
-| Blogpost verwijderen als Editor | 204 No Content |
-| Nieuwe gebruiker registreren | 200 OK |
-| Inloggen met correct wachtwoord | 200 OK |
-| Inloggen met verkeerd wachtwoord | 401 Unauthorized |
-| Registreren met bestaand e-mailadres | 400 Bad Request |
+| 200 OK | Verzoek succesvol uitgevoerd |
+| 201 Created | Nieuw record aangemaakt |
+| 204 No Content | Bewerking succesvol zonder responsebody |
+| 400 Bad Request | Ongeldige invoer of CSRF-validatie mislukt |
+| 401 Unauthorized | Gebruiker is niet geauthenticeerd |
+| 403 Forbidden | Gebruiker heeft onvoldoende rechten |
+| 404 Not Found | Gevraagd record bestaat niet |
+| 500 Internal Server Error | Onverwachte serverfout |
 
-### 7.2 Tests uitvoeren
+## 10. React-frontend
 
-Zorg dat SQL Server Express draait en dat de testdatabase uit hoofdstuk 4.1 is aangemaakt. Open vervolgens een terminal in de map `backend` en voer uit:
+### 10.1 Componenten
 
-```powershell
-dotnet test Whoami.slnx --verbosity normal
-```
+De frontend is opgebouwd uit herbruikbare React-componenten, waaronder:
 
-De tests gebruiken een aparte SQL Server Express-database met de naam `WhoamiTestDb`. Deze moet vooraf zijn aangemaakt en voorzien zijn van de EF Core-migraties.
+- Sidebar
+- Navbar
+- Footer
+- SkillCard
+- ProjectCard
+- BlogCard
+- Weather
+- ContactForm
+- ProtectedRoute
+- ContentForm
+- ProjectForm
+- BlogpostForm
 
-### 7.3 Testresultaten
+Componenten ontvangen gegevens via props en gebruiken state voor dynamische gebruikersinteractie.
 
-Na het uitvoeren van de tests kreeg ik het volgende resultaat:
+### 10.2 State en context
+
+React-state wordt onder andere gebruikt voor:
+
+- Formulierinvoer.
+- Project- en bloggegevens.
+- Filters.
+- Loading-status.
+- Foutmeldingen.
+- Validatiefouten.
+
+De authenticatiestatus wordt centraal beheerd via AuthProvider en React Context.
+
+Hierdoor kunnen verschillende componenten gebruikmaken van dezelfde gebruikerssessie en rollen.
+
+### 10.3 Openbare routes
+
+| Route | Pagina |
+|---|---|
+| `/` | Homepage |
+| `/projects` | Projectenoverzicht |
+| `/projects/:id` | Projectdetail |
+| `/blog` | Blogoverzicht |
+| `/blog/:id` | Blogdetail |
+| `/login` | Inloggen |
+| `/register` | Registreren |
+
+Onbekende routes worden afgehandeld door een NotFound-pagina.
+
+### 10.4 Beveiligde routes
+
+| Route | Pagina |
+|---|---|
+| `/beheer` | Beheeroverzicht |
+| `/beheer/projects` | Projectbeheer |
+| `/beheer/projects/nieuw` | Project toevoegen |
+| `/beheer/projects/:id/bewerken` | Project wijzigen |
+| `/beheer/blog` | Blogbeheer |
+| `/beheer/blog/nieuw` | Blogpost toevoegen |
+| `/beheer/blog/:id/bewerken` | Blogpost wijzigen |
+
+De beheerpagina's worden beschermd met ProtectedRoute. Alleen gebruikers met de rol Editor of Admin krijgen toegang.
+
+De backend controleert de autorisatie onafhankelijk van de frontend.
+
+### 10.5 API-integratie
+
+De frontend communiceert met de backend via centrale API-modules.
+
+De standaard API-basis is `/api`. Hierdoor kan dezelfde frontendbuild binnen Docker en Azure worden gebruikt.
+
+Tijdens lokale ontwikkeling kan het API-adres worden overschreven met `VITE_API_URL`.
+
+De API-laag verzorgt:
+
+- HTTP-verzoeken.
+- Het meesturen van cookies.
+- Het ophalen van CSRF-tokens.
+- Afhandeling van HTTP-statuscodes.
+- Verwerking van validatiefouten.
+- Afhandeling van netwerkproblemen.
+
+## 11. Authenticatie en beveiliging
+
+### 11.1 ASP.NET Core Identity
+
+ASP.NET Core Identity wordt gebruikt voor:
+
+- Gebruikersregistratie.
+- Wachtwoordhashing.
+- Authenticatie.
+- Gebruikersrollen.
+- Authenticatiecookies.
+
+Nieuwe gebruikers krijgen automatisch de rol Gast.
+
+### 11.2 Rollen en rechten
+
+| Functionaliteit | Anoniem | Gast | Editor | Admin |
+|---|---|---|---|---|
+| Projecten bekijken | Ja | Ja | Ja | Ja |
+| Blogposts bekijken | Ja | Ja | Ja | Ja |
+| Beheeromgeving openen | Nee | Nee | Ja | Ja |
+| Project toevoegen | Nee | Nee | Ja | Ja |
+| Project wijzigen | Nee | Nee | Ja | Ja |
+| Project verwijderen | Nee | Nee | Ja | Ja |
+| Blogpost toevoegen | Nee | Nee | Ja | Ja |
+| Blogpost wijzigen | Nee | Nee | Ja | Ja |
+| Blogpost verwijderen | Nee | Nee | Ja | Ja |
+
+Editor en Admin hebben binnen de huidige contentbeheerfunctionaliteiten dezelfde schrijfrechten.
+
+Een afzonderlijke gebruikersinterface voor rollenbeheer is nog niet geïmplementeerd.
+
+### 11.3 Testaccounts en rollen toekennen
+
+Voor het testen kunnen gebruikers via de registratiepagina worden aangemaakt.
+
+Nieuwe accounts krijgen standaard de rol Gast.
+
+In een gecontroleerde ontwikkel- of testomgeving kan een bevoegde databasebeheerder via de Identity-tabellen `AspNetUsers`, `AspNetRoles` en `AspNetUserRoles` een gebruiker aan de gewenste testrol koppelen.
+
+Gebruik hiervoor uitsluitend eigen testaccounts en controleer vooraf de geselecteerde database.
+
+Wachtwoorden en actieve accountgegevens worden niet opgenomen in deze README.
+
+### 11.4 Cookies
+
+De applicatie gebruikt cookies voor authenticatie en antiforgery.
+
+In productie worden de volgende eigenschappen gebruikt:
+
+| Eigenschap | Instelling |
+|---|---|
+| HttpOnly | True |
+| Secure | True |
+| SameSite | Strict |
+
+HttpOnly voorkomt dat JavaScript de cookies rechtstreeks kan uitlezen.
+
+Secure zorgt ervoor dat de cookies uitsluitend via HTTPS worden verstuurd.
+
+SameSite Strict beperkt het meesturen van cookies bij verzoeken vanuit andere websites.
+
+### 11.5 CSRF-beveiliging
+
+De backend controleert CSRF-tokens bij wijzigende HTTP-verzoeken.
+
+De frontend haalt vóór een schrijfverzoek een token op via:
 
 ```text
-Test summary: total: 18, failed: 0, succeeded: 18, skipped: 0
-Build succeeded
+GET /api/auth/csrf
 ```
 
-Alle 18 integratietests zijn geslaagd.
+Het token wordt vervolgens meegestuurd in de header:
 
-De tests controleren niet alleen de HTTP-statuscodes, maar bij verschillende CRUD-tests ook of gegevens daadwerkelijk zijn aangemaakt, gewijzigd of verwijderd.
+```text
+X-CSRF-TOKEN
+```
 
-Testgebruikers en aangemaakte records worden waar mogelijk na afloop verwijderd, zodat de testdatabase schoon blijft.
+Een nieuw token wordt opgehaald bij iedere schrijfactie. Hierdoor wordt ook rekening gehouden met veranderingen in de gebruikerssessie.
 
-### 7.4 Handmatig testen
+Een ongeldig of ontbrekend token kan leiden tot HTTP 400 Bad Request.
 
-Naast de automatische tests heb ik de CRUD-endpoints handmatig getest met Swagger UI.
+### 11.6 CORS
 
-Ook heb ik met SQL Server Management Studio gecontroleerd of de gegevens correct in de database worden opgeslagen.
+Tijdens lokale ontwikkeling staat de backend verzoeken toe vanaf:
 
-## 8. Repository
+```text
+http://localhost:5173
+```
 
-GitHub: https://github.com/ZayroXDF/Whoami
+De CORS-configuratie ondersteunt het meesturen van authenticatiecookies.
 
-## 9. Opdracht 5 - beveiliging, validatie en frontend-API
+Binnen Docker en Azure worden API-verzoeken via de Nginx-reverse-proxy verwerkt, waardoor de browser hetzelfde publieke domein gebruikt voor frontend en API.
 
-De gecombineerde ronde 1 en 2 is gecontroleerd op 11 december 2026. De eerdere
-18 tests en hun assertions zijn behouden. De actuele suite bevat 88 geslaagde
-xUnit-testgevallen, inclusief aanvullende CSRF-, sessie-, rollen- en validatietests.
-De resultaten in hoofdstuk 7 beschrijven de eerdere basis van 18 tests.
+### 11.7 Invoervalidatie
 
-### Backendvalidatie
+De backend valideert invoer via DTO's en ASP.NET Core-validatie.
 
-`Program.cs` registreert `AddValidation()`. .NET 10 valideert daarmee de invoer-DTO's
-voordat de endpointcode gegevens opslaat. Zie ook de
-[Microsoft-documentatie over validatie](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/validation?view=aspnetcore-10.0).
-Create- en Update-DTO's gebruiken dezelfde regels; Response-DTO's blijven ongewijzigd.
-
-| Veld | Regels |
+| Veld | Validatieregel |
 |---|---|
 | Titel | Verplicht, maximaal 200 tekens |
-| Projectbeschrijving | Verplicht, maximaal 10000 tekens |
-| Categorie | Verplicht, maximaal 100 tekens; vrije tekst |
-| Bloginhoud | Verplicht, maximaal 50000 tekens |
-| GitHubUrl | Leeg of weggelaten toegestaan; maximaal 2048 tekens; anders HTTPS naar github.com, zonder gebruikersinformatie of afwijkende poort; expliciet null wordt geweigerd |
-| Datum / Publicatiedatum | Geldige datum, niet DateTime.MinValue; geen beperking op toekomstige datums |
-| Email | Verplicht, geldig formaat, maximaal 256 tekens |
-| Password | Verplicht; Identity bewaakt bij registratie de bestaande wachtwoordregels |
+| Projectbeschrijving | Verplicht, maximaal 10.000 tekens |
+| Categorie | Verplicht, maximaal 100 tekens |
+| Bloginhoud | Verplicht, maximaal 50.000 tekens |
+| GitHubUrl | Optioneel, maximaal 2.048 tekens en uitsluitend geldige HTTPS-links naar github.com |
+| Datum | Geldige datum |
+| E-mailadres | Verplicht, geldig formaat, maximaal 256 tekens |
+| Wachtwoord | Volgens de Identity-wachtwoordregels |
 
-Alleen witruimte geldt niet als geldige verplichte tekst. Ongeldige DTO-invoer geeft
-400 met een `errors`-object. Ongeldige JSON of niet-converteerbare datums kunnen een
-400 zonder veldfouten geven. Identity behoudt zijn eigen foutlijst bij bijvoorbeeld
-zwakke wachtwoorden of dubbele registratie. Er zijn geen databasemigraties uitgevoerd.
-De grenzen gelden voor nieuwe schrijfacties; bestaande records worden niet aangepast.
+De frontend bevat aanvullende validatie voor gebruiksvriendelijkheid.
 
-### CSRF en testdatabase
+Backendvalidatie blijft noodzakelijk omdat frontendvalidatie kan worden omzeild.
 
-`CsrfTestHelper` haalt een token op via dezelfde client die cookies bewaart.
-Na succesvolle login wordt een nieuw token opgehaald voor de ingelogde identiteit.
-Negatieve tests controleren ook ontbrekende, ongeldige en voor-login-tokens.
-De middlewarevolgorde blijft behouden: autorisatie kan een verzoek al met 401/403
-weigeren voordat CSRF wordt gecontroleerd.
+### 11.8 Secrets en configuratie
 
-`CustomWebApplicationFactory` vervangt zowel de configuratie als de EF-configuratie
-en controleert voor databasegebruik dat de database `WhoamiTestDb` heet. Aanvullende
-tests controleren ook de daadwerkelijke databaseverbinding. Cleanup verwijdert
-uitsluitend de eigen testgebruikers en de vastgelegde ID's van eigen testrecords.
+Gevoelige gegevens worden buiten de broncode opgeslagen.
 
-### Centrale frontend-API
+Voorbeelden zijn:
 
-`frontend/src/api/secureApi.js` verzorgt cookies, verse CSRF-tokens en foutafhandeling.
-De bestaande authenticatiefuncties en GET-functies blijven beschikbaar.
-`projectsApi.js` exporteert daarnaast `createProject`, `updateProject`, `deleteProject`;
-`blogpostsApi.js` exporteert `createBlogpost`, `updateBlogpost`, `deleteBlogpost`.
-Endpointnamen en DTO-velden zijn behouden.
+- Databasewachtwoorden.
+- Connection strings met inloggegevens.
+- GitHub Actions-secrets.
+- Azure Container Apps-secrets.
 
-- 200/201: de ontvangen JSON teruggeven.
-- 204: `null` teruggeven zonder JSON te verwachten.
-- 400/401/403/404: `ApiError` met `status`, `message` en eventuele `errors`.
-- Netwerkproblemen: `ApiError` met status 0.
-- CSRF-fouten: melding behouden, zonder een schrijfactie automatisch te herhalen.
+Het `.env`-bestand wordt uitgesloten van Git.
 
-Het bestaande API-adres staat nu centraal: `http://localhost:5111/api`.
-`csrfApi.js` behoudt de bestaande export `getCsrfToken`.
-Veldfouten worden nog niet in beheerformulieren getoond: de visuele beheeromgeving
-valt buiten deze ronde. Er zijn geen styling- of routeringswijzigingen aangebracht.
+Het bestand `.env.example` bevat uitsluitend voorbeeldconfiguratie zonder echte wachtwoorden.
 
-### Controles uitvoeren
+## 12. Geautomatiseerde tests
 
-Vanuit de repositoryhoofdmap:
+### 12.1 Backendtests
+
+De backendtests zijn ontwikkeld met xUnit en WebApplicationFactory.
+
+De tests controleren onder andere:
+
+- Projecten-CRUD.
+- Blogposts-CRUD.
+- Registratie en login.
+- Uitloggen.
+- Gebruikersrollen.
+- Autorisatie.
+- CSRF-beveiliging.
+- Invoervalidatie.
+- HTTP-statuscodes.
+- Gegevensopslag.
+
+De tests maken gebruik van de afzonderlijke database `WhoamiTestDb`.
+
+Configureer deze testdatabase en voer de benodigde migraties uit voordat de integratietests lokaal worden gestart.
+
+Backendtests uitvoeren:
 
 ```powershell
-dotnet test backend/Whoami.slnx --verbosity quiet
-dotnet build backend/Whoami.slnx --configuration Release
-Push-Location frontend
-npm.cmd test
-npm.cmd run lint
-npm.cmd run build
-Pop-Location
-git diff --check
-git status --short
+dotnet test backend/Whoami.Api.Tests/Whoami.Api.Tests.csproj --configuration Release
 ```
 
-De 24 frontend-API-tests gebruiken de ingebouwde Node-testrunner en gemockte fetch.
-Ze controleren verzoeken en responseafhandeling; browsergedrag van cookies/CORS
-moet bij de latere beheeromgeving nog handmatig worden gecontroleerd.
+### 12.2 Frontendtests
 
+De frontendtests maken gebruik van de ingebouwde Node.js Test Runner.
 
-## 10. Opdracht 5 - beheeromgeving (ronde 3)
+De tests controleren onder andere:
 
-De routes `/beheer`, `/beheer/projects`, `/beheer/projects/nieuw`,
-`/beheer/projects/:id/bewerken`, `/beheer/blog`, `/beheer/blog/nieuw` en
-`/beheer/blog/:id/bewerken` delen een ProtectedRoute voor Editor en Admin.
-ProjectForm en BlogpostForm hergebruiken ContentForm voor validatie, veldfouten,
-voorinvullen en dubbele-verzendingsbeveiliging. Verwijderen vraagt een bevestiging
-met de titel. Bij een 401 wordt de lokale sessie gewist en volgt een loginredirect;
-een schrijfactie wordt nooit automatisch herhaald. Niet-opgeslagen invoer gaat
-bij deze redirect verloren. Een ongewijzigde datum behoudt de oorspronkelijke tijd.
-De bestaande API-modules en portfolio-layout zijn hergebruikt, zonder nieuw framework.
+- Formuliervalidatie.
+- API-verzoeken.
+- HTTP-foutafhandeling.
+- CSRF-tokens.
+- Authenticatiecookies in verzoekconfiguraties.
+- Ongeldige GitHub-links.
+- Datumvalidatie.
+- Veilige terugkeerroutes.
 
-Controle op 11 december 2026:
-- 88 backendtestgevallen geslaagd; Release-build zonder waarschuwingen of fouten.
-- 47 frontendtests geslaagd (24 bestaande API-tests en 23 validatie/helpertests).
-- Frontendlint, frontendbuild en git diff --check geslaagd.
-- Browser: anonieme beheerroute gaat naar login; Gast kan inloggen maar krijgt
-  geen beheertoegang. Login over localhost:5173 naar localhost:5111 werkt met cookies/CORS.
-- Browsercontrole van Editor/Admin-CRUD, sessieverloop en alle schermbreedtes is
-  nog niet afgerond: de browserconnector was niet beschikbaar en het native
-  incognitotestvenster verdween tijdens de controle.
-- Tijdelijke browseraccounts zijn uitsluitend in WhoamiTestDb aangemaakt en opgeruimd.
-- Een tijdelijke provisioning-tool meldde NuGet-advisories voor de bestaande
-  Identity 10.0.14-afhankelijkheden (GHSA-47j5-f64q-w7xc en GHSA-fq9x-gv3c-8fxr).
-  Deze meldingen vereisen een aparte dependencycontrole; er zijn geen packages gewijzigd.
+Frontendtests uitvoeren:
 
-De nieuwe tests controleren helpers en API-aanroepen, niet de volledige DOM-interactie.
-Handmatig nog te controleren: Editor en Admin maken voor beide inhoudstypen een
-herkenbaar testitem aan, wijzigen dit, annuleren eenmaal verwijderen en bevestigen
-vervolgens verwijderen. Controleer daarnaast een verlopen sessie, serverveldfouten,
-een onbekende route en de mobiele indeling. Gebruik hiervoor uitsluitend testdata.
+```powershell
+npm.cmd --prefix frontend test
+```
+
+De frontendtests controleren helpers en API-aanroepen met mocks. Ze vervangen geen volledige browseracceptatietests.
+
+### 12.3 Codekwaliteit en productiebuild
+
+```powershell
+dotnet build backend/Whoami.slnx --configuration Release
+
+npm.cmd --prefix frontend run lint
+
+npm.cmd --prefix frontend run build
+
+git diff --check
+```
+
+### 12.4 Dependencycontroles
+
+```powershell
+dotnet list backend/Whoami.slnx package --vulnerable --include-transitive
+
+npm.cmd --prefix frontend audit --omit=dev
+```
+
+Dependencycontroles moeten periodiek opnieuw worden uitgevoerd, omdat nieuwe kwetsbaarheden kunnen worden gepubliceerd.
+
+### 12.5 Actuele testresultaten
+
+| Controle | Resultaat |
+|---|---|
+| Backendtests | 88 geslaagd |
+| Frontendtests | 47 geslaagd |
+| Backend Release-build | Geslaagd |
+| ESLint | Geslaagd |
+| Frontend productiebuild | Geslaagd |
+| Docker backendbuild | Geslaagd |
+| Docker frontendbuild | Geslaagd |
+| GitHub Actions CI/CD | Geslaagd |
+
+In totaal zijn 135 geautomatiseerde backend- en frontendtests succesvol uitgevoerd.
+
+### 12.6 Handmatige acceptatie
+
+Naast de geautomatiseerde tests zijn handmatige controles uitgevoerd op de lokale en online applicatie.
+
+De online controles omvatten onder andere:
+
+- Registreren, inloggen en uitloggen.
+- Openbare project- en blogpagina's.
+- Beheerfunctionaliteiten voor Editor en Admin.
+- Geweigerde beheertoegang voor Gast.
+- Beveiligde cookies.
+- Directe detailroutes na een browserrefresh.
+- Gegevensbehoud na deployments.
+
+De lokale browseracceptatie is niet volledig afgerond.
+
+Zie ook:
+
+- [Browseracceptatie](docs/browseracceptatie.md)
+- [Testresultaten](docs/testresultaten.txt)
+
+## 13. Docker en Docker Compose
+
+Voor opdracht 6 is de applicatie gecontaineriseerd met Docker.
+
+### 13.1 Backend Dockerfile
+
+De backend gebruikt een multi-stage Dockerfile.
+
+Tijdens de buildfase wordt de ASP.NET Core-applicatie hersteld en gepubliceerd met de .NET SDK.
+
+De runtimefase gebruikt de ASP.NET Core-runtime en bevat uitsluitend de bestanden die nodig zijn om de applicatie uit te voeren.
+
+De backendcontainer draait op poort 8080 en gebruikt een niet-rootgebruiker.
+
+### 13.2 Frontend Dockerfile
+
+De frontend gebruikt eveneens een multi-stage Dockerfile.
+
+Tijdens de buildfase wordt de React-applicatie gebouwd met Node.js en Vite.
+
+De productiebuild wordt vervolgens geserveerd met Nginx.
+
+De Nginx-configuratie ondersteunt:
+
+- Statische frontendbestanden.
+- React Router-routes.
+- Reverse proxy voor API-verzoeken.
+- Configureerbare backendlocatie via `API_ORIGIN`.
+
+### 13.3 Docker Compose-services
+
+| Service | Functie |
+|---|---|
+| db | SQL Server 2022 Developer |
+| api | ASP.NET Core-backend |
+| frontend | React-frontend met Nginx |
+
+De database gebruikt een bestaande Microsoft SQL Server-image.
+
+De frontend en backend worden gebouwd vanuit hun eigen Dockerfiles.
+
+### 13.4 Vereisten
+
+- Docker Desktop.
+- Docker Compose.
+- Voldoende beschikbaar geheugen en schijfruimte.
+- .NET SDK en EF Core CLI voor het uitvoeren van migraties vanaf de host.
+
+### 13.5 Configuratie
+
+Kopieer vanuit de repositoryhoofdmap het voorbeeldbestand:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Open `.env` en configureer een sterk SQL Server-wachtwoord volgens de vereisten van SQL Server.
+
+De relevante omgevingsvariabele is:
+
+```dotenv
+MSSQL_SA_PASSWORD=VUL_HIER_EEN_STERK_WACHTWOORD_IN
+```
+
+Gebruik de voorbeeldwaarde niet als werkelijk wachtwoord.
+
+### 13.6 Databasecontainer starten
+
+```powershell
+docker compose up -d db
+```
+
+Controleer de status:
+
+```powershell
+docker compose ps
+
+docker compose logs db
+```
+
+Wacht totdat SQL Server gereed is om verbindingen te accepteren.
+
+### 13.7 Docker-database migreren
+
+De lokale Docker-database is bereikbaar via poort 14330 op de host.
+
+Configureer in PowerShell tijdelijk de connection string voor `WhoamiDockerDb`.
+
+Gebruik hierbij het wachtwoord uit het lokale `.env`-bestand, zonder het te publiceren of te delen.
+
+De connection string heeft de volgende structuur:
+
+```text
+Server=tcp:127.0.0.1,14330;Database=WhoamiDockerDb;User Id=sa;Password=<wachtwoord>;Encrypt=True;TrustServerCertificate=True;Connect Timeout=30;
+```
+
+Stel deze tijdelijk in als `ConnectionStrings__DefaultConnection` en voer de migraties uit:
+
+```powershell
+dotnet ef database update --project backend/Whoami.Api.csproj --startup-project backend/Whoami.Api.csproj
+```
+
+Verwijder daarna de tijdelijke omgevingsvariabele:
+
+```powershell
+Remove-Item Env:ConnectionStrings__DefaultConnection
+```
+
+### 13.8 Volledige applicatie starten
+
+```powershell
+docker compose up -d --build
+```
+
+Controleer de containers:
+
+```powershell
+docker compose ps
+```
+
+De applicatie is bereikbaar via:
+
+http://localhost:8080
+
+### 13.9 Logs bekijken
+
+```powershell
+docker compose logs api
+
+docker compose logs frontend
+
+docker compose logs db
+```
+
+### 13.10 Applicatie stoppen
+
+```powershell
+docker compose down
+```
+
+Hiermee worden de containers gestopt en verwijderd, maar blijft het benoemde databasevolume behouden.
+
+### 13.11 Databasepersistentie
+
+De database gebruikt het benoemde Docker-volume:
+
+```text
+sqlserver_data
+```
+
+Het volume is gekoppeld aan:
+
+```text
+/var/opt/mssql
+```
+
+Hierdoor blijven databasegegevens behouden wanneer de databasecontainer wordt vervangen.
+
+Tijdens de lokale persistentietest zijn een project en blogpost aangemaakt en gecontroleerd na het opnieuw starten van de containers.
+
+Gebruik voor een normale herstart:
+
+```powershell
+docker compose down
+
+docker compose up -d db
+```
+
+Wacht totdat SQL Server gereed is en start daarna de overige services:
+
+```powershell
+docker compose up -d --build
+```
+
+**Waarschuwing:** `docker compose down -v` verwijdert ook de volumes. Gebruik dit uitsluitend wanneer de databasegegevens bewust verwijderd mogen worden.
+
+## 14. Microsoft Azure
+
+De productieomgeving is ingericht binnen Microsoft Azure.
+
+### 14.1 Azure-resources
+
+| Resource | Naam |
+|---|---|
+| Resource Group | rg-whoami |
+| Container Registry | acrwhoamizayro |
+| Container Apps Environment | cae-whoami |
+| Backend Container App | whoami-api |
+| Frontend Container App | whoami-frontend |
+| SQL Server | sql-whoami-zayro |
+| SQL Database | WhoamiAzureDb |
+| Runtime Managed Identity | id-whoami |
+| CI/CD Managed Identity | id-whoami-cicd |
+
+De Container Apps en Azure SQL Database bevinden zich in Belgium Central. De Container Registry bevindt zich in Poland Central.
+
+### 14.2 Azure Container Registry
+
+Azure Container Registry wordt gebruikt voor het opslaan van de Docker-images.
+
+De registry is bereikbaar via:
+
+```text
+acrwhoamizayro.azurecr.io
+```
+
+De registry bevat twee image-repositories:
+
+```text
+whoami-api
+whoami-frontend
+```
+
+Iedere automatische deployment gebruikt de volledige Git-commit SHA als image-tag.
+
+Hierdoor kan een gepubliceerde image worden gekoppeld aan de broncodeversie waaruit deze is gebouwd.
+
+### 14.3 Azure Container Apps
+
+De frontend en backend worden uitgevoerd als afzonderlijke Container Apps.
+
+De frontend heeft externe ingress en is via HTTPS publiek bereikbaar.
+
+De backend heeft interne ingress en wordt via de frontend-reverse-proxy benaderd.
+
+Beide applicaties gebruiken poort 8080 binnen hun container.
+
+De applicaties gebruiken het Consumption-model met minimaal nul en maximaal één replica per app.
+
+Hierdoor kunnen de containers bij inactiviteit terugschalen naar nul. Bij een volgend verzoek kan hierdoor een korte opstartvertraging ontstaan.
+
+### 14.4 Azure SQL Database
+
+De productieomgeving gebruikt Azure SQL Database voor permanente gegevensopslag.
+
+De database staat los van de Container Apps. Hierdoor blijven projecten, blogposts en gebruikersgegevens behouden wanneer de applicatiecontainers worden vervangen.
+
+De bestaande Entity Framework Core-migraties zijn bij de eerste inrichting handmatig uitgevoerd.
+
+De productieapplicatie gebruikt een afzonderlijke databasegebruiker met lees- en schrijfrechten. De databasebeheerder wordt uitsluitend gebruikt voor administratieve werkzaamheden, zoals migraties.
+
+De databasefirewall is geconfigureerd voor de benodigde verbindingen.
+
+### 14.5 Productieconfiguratie
+
+De backend gebruikt onder andere:
+
+| Variabele | Waarde of functie |
+|---|---|
+| ASPNETCORE_ENVIRONMENT | Production |
+| ASPNETCORE_HTTP_PORTS | 8080 |
+| ConnectionStrings__DefaultConnection | Verwijzing naar Azure-secret |
+| Security__RequireSecureCookies | true |
+| ASPNETCORE_FORWARDEDHEADERS_ENABLED | true |
+
+De frontend gebruikt:
+
+| Variabele | Functie |
+|---|---|
+| API_ORIGIN | Interne HTTPS-locatie van de backend |
+
+De databaseconnectionstring wordt opgeslagen als Azure Container Apps-secret en niet opgenomen in de Docker-image of GitHub-repository.
+
+### 14.6 Productiemigraties
+
+Nieuwe databasemigraties worden momenteel niet automatisch door de CI/CD-pipeline uitgevoerd.
+
+Wanneer het databasemodel in de toekomst verandert, moeten de migraties gecontroleerd worden uitgevoerd met een bevoegde databasebeheerder.
+
+Controleer vooraf:
+
+- De geselecteerde Azure-database.
+- De inhoud van de migratie.
+- De compatibiliteit met de bestaande applicatieversie.
+- De beschikbaarheid van een herstelmogelijkheid.
+
+Voer migraties niet uit met de beperkte runtimegebruiker.
+
+## 15. GitHub Actions CI/CD
+
+De workflow is opgeslagen in:
+
+```text
+.github/workflows/ci-cd.yml
+```
+
+De workflow verzorgt Continuous Integration en Continuous Deployment.
+
+### 15.1 Workflowarchitectuur
+
+```mermaid
+flowchart TD
+    Push[Push of Pull Request] --> Backend[Backendtests]
+    Push --> Frontend[Frontendtests, lint en build]
+
+    Backend --> Docker[Docker-builds]
+    Frontend --> Docker
+
+    Docker --> Main{Main branch?}
+
+    Main -->|Nee| Skip[Deployment overslaan]
+    Main -->|Ja| Login[Azure-login via OIDC]
+
+    Login --> ACR[Inloggen bij ACR]
+    ACR --> Build[Images bouwen en publiceren]
+    Build --> DeployAPI[Backend deployen]
+    DeployAPI --> DeployFrontend[Frontend deployen]
+    DeployFrontend --> Azure[Azure Container Apps]
+```
+
+### 15.2 Continuous Integration
+
+De workflow bevat drie CI-jobs.
+
+| Job | Verantwoordelijkheid |
+|---|---|
+| backend-tests | SQL Server-testomgeving, migraties en xUnit-tests |
+| frontend-build | Frontendtests, lint en productiebuild |
+| docker-build | Controleren of beide Docker-images gebouwd kunnen worden |
+
+De backendtests gebruiken een tijdelijke SQL Server-container met de testdatabase `WhoamiTestDb`.
+
+De Docker-buildjob wordt uitsluitend uitgevoerd wanneer de backend- en frontendjobs succesvol zijn afgerond.
+
+Wanneer een noodzakelijke test of build mislukt, wordt de publicatie geblokkeerd.
+
+### 15.3 Continuous Deployment
+
+De vierde job is:
+
+```text
+publish-deploy
+```
+
+Deze job wordt alleen uitgevoerd wanneer:
+
+- De voorafgaande Docker-buildjob is geslaagd.
+- De workflow wordt uitgevoerd vanaf de `main`-branch.
+
+De deploymentjob voert de volgende stappen uit:
+
+1. Repository ophalen.
+2. Inloggen bij Azure via OIDC.
+3. Inloggen bij Azure Container Registry.
+4. Backendimage bouwen en publiceren.
+5. Frontendimage bouwen en publiceren.
+6. Backend Container App bijwerken.
+7. Frontend Container App bijwerken.
+
+De productie-deployments gebruiken een concurrencygroep om gelijktijdige uitvoeringen van de deploymentjob te voorkomen.
+
+### 15.4 OpenID Connect
+
+GitHub Actions gebruikt OpenID Connect om zich bij Azure te authenticeren.
+
+Hierdoor hoeft geen langdurig Azure-clientsecret in GitHub te worden opgeslagen.
+
+De Managed Identity `id-whoami-cicd` heeft rechten om:
+
+- Images te publiceren naar Azure Container Registry.
+- De backend Container App bij te werken.
+- De frontend Container App bij te werken.
+
+De federated credential beperkt de authenticatie tot de betreffende GitHub-repository en de `main`-branch.
+
+De runtime-identiteit `id-whoami` gebruikt afzonderlijke rechten om images uit de registry op te halen.
+
+### 15.5 GitHub-configuratie
+
+De volgende repositoryvariabelen worden gebruikt:
+
+| Variabele | Functie |
+|---|---|
+| AZURE_CLIENT_ID | Client-ID van de CI/CD Managed Identity |
+| AZURE_TENANT_ID | Azure-tenant |
+| AZURE_SUBSCRIPTION_ID | Azure-subscription |
+| AZURE_RESOURCE_GROUP | Resource group |
+| ACR_LOGIN_SERVER | Container Registry-adres |
+
+Daarnaast wordt het volgende GitHub-secret gebruikt:
+
+| Secret | Functie |
+|---|---|
+| CI_SQL_PASSWORD | Wachtwoord van de tijdelijke SQL Server-testcontainer |
+
+De waarden van gevoelige configuratiegegevens worden niet opgenomen in de repository.
+
+### 15.6 Featurebranches en pull requests
+
+De workflow voert CI-controles uit bij pushes naar de geconfigureerde branches en bij pull requests naar `main`.
+
+Tijdens de ontwikkeling van opdracht 6 is gewerkt met:
+
+```text
+feature/opdracht6-docker
+```
+
+Op deze branch zijn de backendtests, frontendtests en Docker-builds uitgevoerd zonder naar productie te publiceren.
+
+Na succesvolle controles is de featurebranch via pull request #1 gemerged naar `main`.
+
+[Pull request #1](https://github.com/ZayroXDF/Whoami/pull/1)
+
+## 16. Automatische deployments
+
+### 16.1 Eerste deployment
+
+| Onderdeel | Resultaat |
+|---|---|
+| Datum | 13 december 2026 |
+| Commit | 075d7ee |
+| Workflow | Whoami CI/CD #10 |
+| Branch | main |
+| Resultaat | Geslaagd na correctie van OIDC |
+| Backendrevisie | whoami-api--0000001 |
+| Frontendrevisie | whoami-frontend--0000001 |
+
+[GitHub Actions – Eerste deployment](https://github.com/ZayroXDF/Whoami/actions/runs/49122766835)
+
+De eerste poging mislukte doordat het OIDC-subject van GitHub niet overeenkwam met de federated credential in Azure.
+
+De federated credential is vervolgens aangepast aan het daadwerkelijk aangeboden GitHub-subject.
+
+Na het opnieuw uitvoeren van de mislukte job zijn beide Docker-images succesvol gepubliceerd en zijn beide Azure Container Apps bijgewerkt.
+
+### 16.2 Tweede deployment
+
+| Onderdeel | Resultaat |
+|---|---|
+| Datum | 13 december 2026 |
+| Commit | 34889f9 |
+| Workflow | Whoami CI/CD #11 |
+| Branch | main |
+| Resultaat | Direct geslaagd |
+| Backendrevisie | whoami-api--0000002 |
+| Frontendrevisie | whoami-frontend--0000002 |
+
+[GitHub Actions – Workflowoverzicht](https://github.com/ZayroXDF/Whoami/actions/runs/49125175893)
+
+Voor de tweede deployment zijn de volgende wijzigingen aangebracht:
+
+- De browsertitel is aangepast naar `Whoami | Zayro Delgado Fortes`.
+- De HTML-taalinstelling is gewijzigd naar Nederlands.
+- De footer bevat de tekst `Portfolio v1.1`.
+
+Na het pushen van de wijzigingen naar `main` is de volledige CI/CD-pipeline automatisch uitgevoerd.
+
+De wijzigingen waren vervolgens zichtbaar op de live website, zonder handmatige deploymentcommando's in Azure.
+
+### 16.3 Databasepersistentie in Azure
+
+Voor en na beide deployments zijn de bestaande databasegegevens gecontroleerd.
+
+| Tabel | ID | Titel | Resultaat |
+|---|---|---|---|
+| Projects | 1 | Azure Deployment Test | Behouden |
+| Blogposts | 1 | Van lokaal naar live | Behouden |
+
+De bestaande records zijn behouden gebleven tijdens het vervangen van de frontend- en backendcontainers.
+
+Hiermee is aangetoond dat de productiegegevens onafhankelijk van de levensduur van de applicatiecontainers worden opgeslagen.
+
+### Productieversie na de tweede deployment
+
+De tweede deployment gebruikt de volgende image-tag:
+
+```text
+34889f9a396763ca706d87f659d767f3733ba96f
+```
+
+| Container App | Laatste revisie | Ready revision | Status |
+|---|---|---|---|
+| whoami-api | 0000002 | 0000002 | Running |
+| whoami-frontend | 0000002 | 0000002 | Running |
+
+Beide nieuwste revisies zijn na de tweede deployment gereed gemeld.
+
+## 17. Opnieuw publiceren
+
+### 17.1 Automatische publicatie
+
+Wijzigingen kunnen via Git worden gepubliceerd.
+
+Controleer de wijzigingen en voer de relevante tests uit voordat deze worden gecommit.
+
+```powershell
+git status
+
+git diff --check
+
+git add <gewijzigde-bestanden>
+
+git commit -m "Describe the implemented change"
+
+git push origin main
+```
+
+Een push naar `main` start de CI/CD-pipeline automatisch.
+
+Voor grotere wijzigingen wordt aanbevolen eerst een featurebranch en pull request te gebruiken.
+
+### 17.2 Handmatige workflowstart
+
+De workflow ondersteunt ook `workflow_dispatch`.
+
+1. Open de GitHub-repository.
+2. Ga naar Actions.
+3. Selecteer Whoami CI/CD.
+4. Klik op Run workflow.
+5. Selecteer de `main`-branch.
+6. Start de workflow.
+
+### 17.3 Deployment controleren
+
+Controleer eerst of alle vier de GitHub Actions-jobs succesvol zijn uitgevoerd.
+
+Controleer daarna de Azure-revisies:
+
+```powershell
+az containerapp list `
+    --resource-group rg-whoami `
+    --query "[].{Naam:name,Image:properties.template.containers[0].image,Revision:properties.latestRevisionName,ReadyRevision:properties.latestReadyRevisionName,Status:properties.runningStatus}" `
+    --output table
+```
+
+Controleer of:
+
+- De image-tag overeenkomt met de bedoelde commit.
+- De nieuwste revisie overeenkomt met de ready revision.
+- De live website correct wordt geladen.
+- De API bereikbaar is.
+- Bestaande databasegegevens behouden zijn gebleven.
+
+De huidige pipeline voert de controle op de ready revision nog niet automatisch uit.
+
+## 18. Online beveiligingscontroles
+
+Na publicatie zijn aanvullende beveiligingscontroles uitgevoerd.
+
+| Controle | Resultaat |
+|---|---|
+| HTTPS | Geslaagd |
+| Secure authenticatiecookie | Geslaagd |
+| HttpOnly authenticatiecookie | Geslaagd |
+| Secure antiforgerycookie | Geslaagd |
+| HttpOnly antiforgerycookie | Geslaagd |
+| SameSite Strict | Geslaagd |
+| Gast voert rechtstreeks POST-verzoek uit | HTTP 403 Forbidden |
+| Admin voert POST-verzoek zonder CSRF-token uit | HTTP 400 Bad Request |
+| Databasegegevens na deployment | Behouden |
+
+De autorisatietest is uitgevoerd via de browserconsole om te controleren of de backend ook zonder tussenkomst van de frontend onvoldoende bevoegde gebruikers tegenhoudt.
+
+De CSRF-test is uitgevoerd met een Admin-account zonder CSRF-header. Het POST-verzoek naar /api/projects bevatte geen CRSF-header. Het verzoek is met HTTP 400 geweigerd. De response bevatte de melding 'Ongeldig of ontbrekend CSRF-token'. Hiermee is bevestigd dat de backend ook schrijfverzoeken van bevoegde gebruikers weigert wanneer het vereiste CSRF-token ontbreekt.
+
+## 19. Problemen oplossen
+
+### Frontend kan geen verbinding maken met de API
+
+Controleer:
+
+- Of de backend actief is.
+- Of het API-adres correct is.
+- Of `VITE_API_URL` lokaal correct is ingesteld.
+- Of de Nginx-configuratie en `API_ORIGIN` binnen Docker of Azure correct zijn.
+
+### SQL Server is niet bereikbaar
+
+Controleer:
+
+- Of SQL Server actief is.
+- Of de connection string correct is.
+- Of de juiste database wordt gebruikt.
+- Of de databasefirewall de verbinding toestaat.
+- Of de migraties zijn uitgevoerd.
+
+### HTTP 401 Unauthorized
+
+De gebruiker is niet ingelogd of de sessie is verlopen.
+
+Log opnieuw in.
+
+### HTTP 403 Forbidden
+
+De gebruiker heeft onvoldoende rechten.
+
+Controleer de gebruikersrol en het vereiste autorisatiebeleid.
+
+### HTTP 400 Bad Request
+
+Controleer de invoervelden, requestbody en het CSRF-token.
+
+### GitHub Actions kan niet inloggen bij Azure
+
+Controleer:
+
+- De GitHub-repositoryvariabelen.
+- De Managed Identity.
+- De federated credential.
+- De OIDC-issuer, audience en subject.
+- De toegewezen Azure-rechten.
+
+Het subject moet exact overeenkomen met het door GitHub aangeboden subject.
+
+### Nieuwe Azure-revisie is nog niet gereed
+
+Een nieuwe revisie heeft tijd nodig om op te starten.
+
+Controleer de latest revision en ready revision opnieuw. Controleer bij aanhoudende problemen de containerstatus en beschikbare logs.
+
+## 20. Bekende beperkingen
+
+De volgende beperkingen zijn bekend:
+
+- Het contactformulier valideert invoer, maar verstuurt nog geen e-mails.
+- Niet-opgeslagen formulierinvoer gaat verloren wanneer de gebruikerssessie verloopt.
+- Openbare detailpagina's tonen bij bepaalde fouten een algemene foutmelding.
+- Er is nog geen paginering voor projecten en blogposts.
+- Er is nog geen afzonderlijke gebruikersinterface voor rollenbeheer.
+- Er is geen conflictcontrole bij gelijktijdige wijzigingen.
+- Niet alle lokale browseracceptatietests zijn afgerond.
+- De GitHub Actions-workflow bevat waarschuwingen over verouderde Node.js-versies van enkele actions.
+- Het gereedkomen van Azure-revisies wordt handmatig gecontroleerd.
+- Databasemigraties in productie worden handmatig uitgevoerd.
+- Gebruikers moeten na het vervangen van een backendcontainer mogelijk opnieuw inloggen doordat Data Protection-sleutels niet permanent worden opgeslagen.
+- Azure Container Apps kunnen bij inactiviteit terugschalen naar nul, waardoor een korte opstartvertraging mogelijk is.
+- De databasefirewall is afhankelijk van de geconfigureerde uitgaande Azure-IP-adressen. Bij wijzigingen kunnen aanvullende firewallregels nodig zijn.
+- Er is geen permanente centrale Azure-logopslag geconfigureerd.
+
+### Git-historie
+
+De vijf oorspronkelijke React-commits voor opdracht 5 zijn op 11 december 2026 gemaakt.
+
+Hierdoor is niet volledig voldaan aan de gewenste spreiding van ontwikkelactiviteiten over drie weken.
+
+De oorspronkelijke commitdatums zijn behouden. De Git-historie geeft daarmee een transparant beeld van de daadwerkelijk vastgelegde ontwikkelactiviteiten.
+
+## 21. Onderhoud en Azure-kosten
+
+De productieomgeving gebruikt Azure Container Apps, Azure Container Registry en Azure SQL Database.
+
+Ook wanneer de website weinig wordt gebruikt, kunnen kosten ontstaan voor onder andere de registry en database.
+
+Controleer daarom regelmatig:
+
+- Azure Cost Management.
+- Het resterende Azure-studententegoed.
+- Databasegebruik.
+- Containergebruik.
+- Beschikbare beveiligingsupdates.
+- GitHub Actions-waarschuwingen.
+- Databaseback-ups en herstelmogelijkheden.
+
+Verwijder de Azure-resources pas wanneer de applicatie niet meer beschikbaar hoeft te zijn voor beoordeling of demonstratie.
+
+## 22. Documentatie en bewijsvoering
+
+Aanvullende documentatie is beschikbaar in de map `docs`.
+
+Voor de beoordeling van opdrachten 5 en 6 worden afzonderlijke verantwoordings- en bewijsdocumenten opgesteld.
+
+Deze bevatten onder andere:
+
+- Technische keuzes.
+- Architectuur.
+- Testresultaten.
+- Screenshots van de applicatie.
+- Docker-containers en databasepersistentie.
+- Azure-configuratie.
+- Beide succesvolle CI/CD-publicaties.
+- Reflectie op het ontwikkelproces.
+- AI-verantwoording.
+- Bewijsstukken voor de betreffende leeruitkomsten.
+
+## 23. Gebruikte bronnen
+
+- [React-documentatie](https://react.dev/)
+- [React Router-documentatie](https://reactrouter.com/)
+- [Vite-documentatie](https://vite.dev/)
+- [ASP.NET Core-documentatie](https://learn.microsoft.com/aspnet/core/)
+- [Entity Framework Core-documentatie](https://learn.microsoft.com/ef/core/)
+- [ASP.NET Core Identity](https://learn.microsoft.com/aspnet/core/security/authentication/identity)
+- [Docker-documentatie](https://docs.docker.com/)
+- [Docker Compose-documentatie](https://docs.docker.com/compose/)
+- [Nginx-documentatie](https://nginx.org/en/docs/)
+- [Azure Container Apps-documentatie](https://learn.microsoft.com/azure/container-apps/)
+- [Azure Container Registry-documentatie](https://learn.microsoft.com/azure/container-registry/)
+- [Azure SQL-documentatie](https://learn.microsoft.com/azure/azure-sql/)
+- [GitHub Actions-documentatie](https://docs.github.com/actions)
+- [Open-Meteo](https://open-meteo.com/)
+- WPFW-lesmateriaal en MovieLab-voorbeeldproject van De Haagse Hogeschool.
+
+## 24. AI-gebruik
+
+Tijdens het ontwikkelproces is gebruikgemaakt van AI-ondersteuning, waaronder ChatGPT en Codex, voor technische uitleg, planning, debugging, codeondersteuning, controles en documentatiestructuur.
+
+De specifieke inzet per opdracht, de eigen bijdrage en de uitgevoerde controles worden nader toegelicht in de afzonderlijke verantwoordingsdocumenten.
+
+De verantwoording wordt afgestemd op de geldende AIAS-richtlijnen van het vak.
+
+## 25. Auteur
+
+**Zayro Delgado Fortes**
+
+HBO-ICT – Software Development
+De Haagse Hogeschool
+
+[GitHub-profiel](https://github.com/ZayroXDF)
+
+---
+
+Whoami Portfolio – Version 1.1
