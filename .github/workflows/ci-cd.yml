@@ -105,3 +105,59 @@ jobs:
         run: docker build -f backend/Dockerfile -t whoami-api:ci .
       - name: Build frontend image
         run: docker build -f frontend/Dockerfile -t whoami-frontend:ci .
+
+  publish-deploy:
+    runs-on: ubuntu-latest
+
+    needs:
+      - docker-build
+
+    if: github.ref == 'refs/heads/main'
+
+    permissions:
+      contents: read
+      id-token: write
+
+    concurrency:
+      group: whoami-production
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Login to Azure Container Registry
+        run: az acr login --name acrwhoamizayro
+      - name: Build and push backend image
+        run: |
+          docker build -f backend/Dockerfile -t "${{ vars.ACR_LOGIN_SERVER }}/whoami-api:${{ github.sha }}" .
+          docker push "${{ vars.ACR_LOGIN_SERVER }}/whoami-api:${{ github.sha }}"
+      - name: Build and push frontend image
+        run: |
+          docker build -f frontend/Dockerfile -t "${{ vars.ACR_LOGIN_SERVER }}/whoami-frontend:${{ github.sha }}" .
+          docker push "${{ vars.ACR_LOGIN_SERVER }}/whoami-frontend:${{ github.sha }}"
+
+      - name: Setup Container Apps CLI
+        run: az extension add --name containerapp --upgrade
+
+      - name: Deploy backend
+        run: |
+          az containerapp update \
+            --name whoami-api \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --image "${{ vars.ACR_LOGIN_SERVER }}/whoami-api:${{ github.sha }}" \
+            --output none
+
+      - name: Deploy frontend
+        run: |
+          az containerapp update \
+            --name whoami-frontend \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --image "${{ vars.ACR_LOGIN_SERVER }}/whoami-frontend:${{ github.sha }}" \
+            --output none
