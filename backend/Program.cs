@@ -7,6 +7,9 @@ using Microsoft.AspNetCore.Antiforgery;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var requireSecureCookies =
+    builder.Configuration.GetValue<bool>("Security:RequireSecureCookies");
+
 // Invoer-DTO's valideren voordat een endpoint wordt uitgevoerd.
 builder.Services.AddValidation();
 
@@ -41,6 +44,13 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>()
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Strict;
+
+    options.Cookie.SecurePolicy = requireSecureCookies
+        ? CookieSecurePolicy.Always
+        : CookieSecurePolicy.SameAsRequest;
+
     options.Events.OnRedirectToLogin = context =>
     {
         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
@@ -77,6 +87,10 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.HttpOnly = true;
 
     options.Cookie.SameSite = SameSiteMode.Strict;
+
+    options.Cookie.SecurePolicy = requireSecureCookies
+        ? CookieSecurePolicy.Always
+        : CookieSecurePolicy.SameAsRequest;
 });
 
 var app = builder.Build();

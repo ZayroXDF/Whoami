@@ -13,3 +13,12 @@
 # Lokale instellingen en geheimen
 **/appsettings.Local.json
 **/appsettings.*.Local.json
+
+# Docker en lokale omgevingsvariabelen
+.env
+.env.*
+!.env.example
+
+# Frontend buildbestanden
+**/node_modules/
+**/dist/

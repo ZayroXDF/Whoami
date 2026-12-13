@@ -1,0 +1,163 @@
+name: Whoami CI/CD
+
+on:
+  push:
+    branches:
+      - main
+      - feature/opdracht6-docker
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+
+    services:
+      db:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_PID: Developer
+          MSSQL_SA_PASSWORD: ${{ secrets.CI_SQL_PASSWORD }}
+        ports:
+          - "1433:1433"
+
+    env:
+      ConnectionStrings__DefaultConnection: "Server=127.0.0.1,1433;Database=WhoamiTestDb;User Id=sa;Password=${{ secrets.CI_SQL_PASSWORD }};Encrypt=True;TrustServerCertificate=True;"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Wait for SQL Server
+        run: |
+          for i in {1..30}; do
+            echo "SQL Server connection attempt $i"
+
+            if docker exec ${{ job.services.db.id }} sh -c 'SQLCMDPASSWORD="$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd -S 127.0.0.1,1433 -U sa -C -Q "SELECT 1" -b'; then
+              echo "SQL Server is ready."
+              exit 0
+            fi
+
+            sleep 5
+          done
+
+          echo "SQL Server failed to become ready."
+          docker inspect --format 'Status={{.State.Status}} ExitCode={{.State.ExitCode}} OOMKilled={{.State.OOMKilled}} Error={{.State.Error}}' ${{ job.services.db.id }}
+          free -h
+          docker logs ${{ job.services.db.id }}
+          exit 1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install EF Core tools
+        run: dotnet tool install --global dotnet-ef --version 10.0.16
+      - name: Restore backend
+        run: dotnet restore backend/Whoami.Api.Tests/Whoami.Api.Tests.csproj
+      - name: Apply migrations
+        run: dotnet ef database update --project backend/Whoami.Api.csproj --startup-project backend/Whoami.Api.csproj
+      - name: Run backend tests
+        run: dotnet test backend/Whoami.Api.Tests/Whoami.Api.Tests.csproj --configuration Release
+
+
+  frontend-build:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        run: npm ci
+      - name: Run frontend tests
+        run: npm test
+      - name: Run lint
+        run: npm run lint
+      - name: Build frontend
+        run: npm run build
+
+  docker-build:
+    runs-on: ubuntu-latest
+
+    needs:
+      - backend-tests
+      - frontend-build
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Build backend image
+        run: docker build -f backend/Dockerfile -t whoami-api:ci .
+      - name: Build frontend image
+        run: docker build -f frontend/Dockerfile -t whoami-frontend:ci .
+
+  publish-deploy:
+    runs-on: ubuntu-latest
+
+    needs:
+      - docker-build
+
+    if: github.ref == 'refs/heads/main'
+
+    permissions:
+      contents: read
+      id-token: write
+
+    concurrency:
+      group: whoami-production
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Login to Azure Container Registry
+        run: az acr login --name acrwhoamizayro
+      - name: Build and push backend image
+        run: |
+          docker build -f backend/Dockerfile -t "${{ vars.ACR_LOGIN_SERVER }}/whoami-api:${{ github.sha }}" .
+          docker push "${{ vars.ACR_LOGIN_SERVER }}/whoami-api:${{ github.sha }}"
+      - name: Build and push frontend image
+        run: |
+          docker build -f frontend/Dockerfile -t "${{ vars.ACR_LOGIN_SERVER }}/whoami-frontend:${{ github.sha }}" .
+          docker push "${{ vars.ACR_LOGIN_SERVER }}/whoami-frontend:${{ github.sha }}"
+
+      - name: Setup Container Apps CLI
+        run: az extension add --name containerapp --upgrade
+
+      - name: Deploy backend
+        run: |
+          az containerapp update \
+            --name whoami-api \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --image "${{ vars.ACR_LOGIN_SERVER }}/whoami-api:${{ github.sha }}" \
+            --output none
+
+      - name: Deploy frontend
+        run: |
+          az containerapp update \
+            --name whoami-frontend \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --image "${{ vars.ACR_LOGIN_SERVER }}/whoami-frontend:${{ github.sha }}" \
+            --output none
